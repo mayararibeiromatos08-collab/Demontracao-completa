@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>As Três Demonstrações · v2 — setores, conexões e fontes de dados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F4;--paper-2:#F7F9FB;--ink:#14202E;--ink-soft:#4A5B6D;--rule:#C9D3DC;
+  --ativo:#0E7C6B;--passivo:#B4531F;--pl:#5B4B9E;--gold:#A8791F;
+  --ativo-bg:rgba(14,124,107,.09);--passivo-bg:rgba(180,83,31,.09);
+  --pl-bg:rgba(91,75,158,.09);--gold-bg:rgba(168,121,31,.12);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:16px;line-height:1.6}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.hero{padding:52px 0 30px;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 16px}
+h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,5.6vw,54px);line-height:1.03;letter-spacing:-.02em;margin:0 0 14px}
+.lead{font-size:18px;max-width:58ch;color:var(--ink-soft);margin:0 0 30px}
+.beam-row{margin-bottom:13px}
+.beam-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;display:flex;justify-content:space-between;gap:12px}
+.beam-bar{display:flex;height:42px;border-radius:3px;overflow:hidden;border:1px solid var(--ink)}
+.beam-seg{display:flex;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;transition:flex-grow .5s cubic-bezier(.4,0,.2,1);min-width:0;overflow:hidden;white-space:nowrap}
+.seg-ativo{background:var(--ativo)}.seg-passivo{background:var(--passivo)}.seg-pl{background:var(--pl)}
+.beam-eq{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);text-align:center;padding:4px 0 0}
+.co-switch{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0}
+.co-btn{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:600;background:transparent;border:1px solid var(--rule);color:var(--ink-soft);padding:9px 16px;border-radius:2px;cursor:pointer;transition:.18s}
+.co-btn:hover{border-color:var(--ink);color:var(--ink)}
+.co-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.co-note{font-size:15px;color:var(--ink-soft);max-width:64ch;margin:14px 0 0;border-left:2px solid var(--gold);padding-left:14px}
+nav{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--rule);margin-top:34px}
+.nav-in{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--ink-soft);padding:15px 13px;cursor:pointer;white-space:nowrap;transition:.18s}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.panel{display:none;padding:38px 0 76px}
+.panel.on{display:block}
+.p-head{margin-bottom:26px}
+.p-head h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,4vw,35px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.1}
+.p-head .en{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.p-head p{max-width:62ch;color:var(--ink-soft);margin:14px 0 0}
+.layout{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:900px){.layout{grid-template-columns:1fr 1fr;align-items:start}}
+.stmt{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.stmt-group{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:14px 16px 6px;color:var(--ink-soft);border-top:1px solid var(--rule)}
+.stmt-group:first-child{border-top:none}
+.line{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:none;border:none;border-top:1px solid rgba(201,211,220,.55);padding:11px 16px;cursor:pointer;font-family:inherit;font-size:15px;color:var(--ink);transition:background .15s}
+.line:hover{background:var(--gold-bg)}
+.line.on{background:var(--ink);color:var(--paper)}
+.line.on .val{color:var(--paper)}
+.line .nm{flex:1;min-width:0}
+.line .val{font-family:'JetBrains Mono',monospace;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink-soft);white-space:nowrap}
+.line.total{font-weight:600;background:rgba(20,32,46,.045)}
+.line.total.on{background:var(--ink)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;margin-top:7px}
+.d-ativo{background:var(--ativo)}.d-passivo{background:var(--passivo)}.d-pl{background:var(--pl)}.d-none{background:var(--rule)}
+.detail{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;padding:24px;position:sticky;top:64px}
+@media(max-width:899px){.detail{position:static}}
+.detail .empty{color:var(--ink-soft);font-size:15px}
+.d-pt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:23px;letter-spacing:-.01em;line-height:1.15;margin:0 0 4px}
+.d-en{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;margin:0 0 20px}
+.d-block{margin-bottom:20px}
+.d-block h4{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 7px;font-weight:400}
+.d-block p{margin:0;font-size:15.5px}
+.cola{background:var(--gold-bg);border-left:2px solid var(--gold);padding:12px 14px;border-radius:0 3px 3px 0}
+.conex{list-style:none;padding:0;margin:0}
+.conex li{font-size:14.5px;padding:9px 0;border-top:1px solid rgba(201,211,220,.7);display:flex;gap:9px;align-items:baseline}
+.conex li:first-child{border-top:none}
+.arrow{font-family:'JetBrains Mono',monospace;color:var(--gold);flex:none;font-size:12px}
+.dom-picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.dom-btn{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:14px;background:var(--paper-2);border:1px solid var(--rule);color:var(--ink);padding:11px 15px;border-radius:2px;cursor:pointer;text-align:left;transition:.18s}
+.dom-btn:hover{border-color:var(--ink)}
+.dom-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.steps{list-style:none;padding:0;margin:0}
+.step{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--rule);opacity:0;transform:translateY(6px);animation:rise .45s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.step-n{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--paper);background:var(--ink);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.step-where{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+.step-what{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:17px;margin-bottom:6px}
+.step-why{font-size:15px;color:var(--ink-soft);margin:0}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:2px;letter-spacing:.06em;margin-left:8px;vertical-align:1px}
+.t-up{background:var(--ativo-bg);color:var(--ativo)}
+.t-down{background:var(--passivo-bg);color:var(--passivo)}
+.t-flat{background:var(--pl-bg);color:var(--pl)}
+.metrics{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.metrics{grid-template-columns:1fr 1fr}}
+.metric{background:var(--paper-2);border:1px solid var(--rule);padding:20px;border-radius:3px}
+.metric .mn{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:16px;margin-bottom:3px}
+.metric .mf{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);margin-bottom:12px}
+.metric .mv{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;margin-bottom:8px}
+.metric .md{font-size:14.5px;color:var(--ink-soft);margin:0}
+/* setores */
+.sec-picks{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
+.sec-btn{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:13.5px;background:var(--paper-2);border:1px solid var(--rule);color:var(--ink);padding:9px 14px;border-radius:2px;cursor:pointer;transition:.18s}
+.sec-btn:hover{border-color:var(--ink)}
+.sec-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sec-body h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.015em;margin:0 0 4px}
+.sec-body .sub{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 18px}
+.sec-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+@media(min-width:820px){.sec-grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;padding:20px}
+.card h4{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;font-weight:400}
+.card p{margin:0 0 10px;font-size:15.5px}
+.card p:last-child{margin-bottom:0}
+.kpi{list-style:none;padding:0;margin:0}
+.kpi li{padding:11px 0;border-top:1px solid rgba(201,211,220,.7);font-size:15px}
+.kpi li:first-child{border-top:none}
+.kpi b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;display:block;font-size:15.5px}
+.kpi code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);display:block;margin:2px 0 4px}
+.kpi span{color:var(--ink-soft);font-size:14.5px}
+.flag{border-left:2px solid var(--passivo);padding-left:13px;margin-bottom:12px;font-size:15px}
+.flag:last-child{margin-bottom:0}
+/* fontes */
+.src-step{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:22px 0;border-top:1px solid var(--rule)}
+.src-step:first-of-type{border-top:none}
+.src-step h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18px;margin:0 0 6px}
+.src-step p{margin:0 0 9px;font-size:15.5px;color:var(--ink-soft)}
+.src-step p:last-child{margin-bottom:0}
+.src-step a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--gold-bg);color:var(--gold);padding:3px 8px;border-radius:2px;margin:0 6px 6px 0}
+/* módulos */
+.mod-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:30px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.mod-nav button{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;background:var(--paper-2);border:1px solid var(--rule);color:var(--ink-soft);padding:7px 11px;border-radius:2px;cursor:pointer;transition:.15s}
+.mod-nav button:hover{border-color:var(--ink);color:var(--ink)}
+.mod-sec{padding:0 0 42px;scroll-margin-top:70px}
+.mod-num{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--gold);margin:0 0 8px}
+.mod-sec h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(21px,3.4vw,29px);letter-spacing:-.018em;line-height:1.14;margin:0 0 16px;max-width:24ch}
+.mod-sec p{margin:0 0 15px;max-width:70ch;font-size:16.5px}
+.mod-sec p:last-child{margin-bottom:0}
+.mod-sec b{font-weight:600}
+.mod-sec em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:.85em;color:var(--gold);letter-spacing:.02em}
+.keybox{background:var(--gold-bg);border-left:2px solid var(--gold);padding:15px 17px;border-radius:0 3px 3px 0;margin:20px 0;max-width:70ch}
+.keybox p{margin:0;font-size:16px}
+.keybox .kb-h{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.numlist{list-style:none;padding:0;margin:18px 0;max-width:72ch;counter-reset:nl}
+.numlist li{position:relative;padding:13px 0 13px 40px;border-top:1px solid rgba(201,211,220,.75);font-size:16px;counter-increment:nl}
+.numlist li:first-child{border-top:none}
+.numlist li::before{content:counter(nl);position:absolute;left:0;top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--paper);background:var(--ink);width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.numlist li b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;margin-bottom:3px}
+.bullets{list-style:none;padding:0;margin:18px 0;max-width:72ch}
+.bullets li{padding:12px 0;border-top:1px solid rgba(201,211,220,.75);font-size:16px;display:flex;gap:11px;align-items:baseline}
+.bullets li:first-child{border-top:none}
+.bullets li::before{content:"—";font-family:'JetBrains Mono',monospace;color:var(--gold);flex:none}
+.bullets li b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600}
+.gloss{border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--paper-2);margin-top:14px;max-width:74ch}
+.gloss-row{display:grid;grid-template-columns:1fr;gap:2px;padding:14px 16px;border-top:1px solid rgba(201,211,220,.75)}
+.gloss-row:first-child{border-top:none}
+@media(min-width:760px){.gloss-row{grid-template-columns:200px 1fr;gap:18px;align-items:baseline}}
+.gloss-t{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15.5px}
+.gloss-en{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);display:block;font-weight:400;margin-top:1px}
+.gloss-d{font-size:15px;color:var(--ink-soft)}
+/* laboratórios */
+.lab{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;padding:22px;margin-bottom:26px}
+.lab-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+.lab-s{font-size:15.5px;color:var(--ink-soft);margin:0 0 20px;max-width:66ch}
+.ctrls{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.ctrls{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.ctrls{grid-template-columns:1fr 1fr 1fr}}
+.ctrl label{display:flex;justify-content:space-between;align-items:baseline;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;gap:8px}
+.ctrl label b{font-size:14px;color:var(--ink);letter-spacing:0;text-transform:none;font-weight:600}
+.ctrl input[type=range]{width:100%;accent-color:var(--gold);height:22px}
+.ctrl select,.ctrl input[type=number]{width:100%;font-family:'JetBrains Mono',monospace;font-size:14px;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper);color:var(--ink)}
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+@media(min-width:760px){.outs{grid-template-columns:repeat(4,1fr)}}
+.out{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:14px}
+.out .ol{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;line-height:1.4}
+.out .ov{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:600;line-height:1.15}
+.out.good .ov{color:var(--ativo)}.out.bad .ov{color:var(--passivo)}
+.out .oh{font-size:12.5px;color:var(--ink-soft);margin-top:5px;line-height:1.45}
+.tbl{width:100%;border-collapse:collapse;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.tbl th{text-align:right;font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding:9px 8px;border-bottom:1px solid var(--rule)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{text-align:right;padding:8px;border-bottom:1px solid rgba(201,211,220,.6);font-variant-numeric:tabular-nums}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.tot td{font-weight:600;background:rgba(20,32,46,.05)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.verdict{margin-top:20px;padding:15px 17px;border-radius:0 3px 3px 0;border-left:2px solid var(--gold);background:var(--gold-bg);font-size:15.5px}
+.verdict.ok{border-left-color:var(--ativo);background:var(--ativo-bg)}
+.verdict.no{border-left-color:var(--passivo);background:var(--passivo-bg)}
+.verdict b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;display:block;margin-bottom:4px}
+.mini{font-size:13px;color:var(--ink-soft);margin-top:14px;font-style:italic}
+footer{border-top:1px solid var(--rule);padding:26px 0 60px;font-size:14px;color:var(--ink-soft)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Guia de estudo · v2 · PT / EN</p>
+  <h1>As três demonstrações,<br>por setor e por linha.</h1>
+  <p class="lead">Três empresas de setores diferentes, o mesmo esqueleto contábil. Compare, clique linha a linha, veja o dominó, e no fim aprenda a puxar os números de qualquer empresa real.</p>
+  <div class="beam-row">
+    <div class="beam-label"><span>Ativo · Assets</span><span id="lbl-ativo"></span></div>
+    <div class="beam-bar"><div class="beam-seg seg-ativo" style="flex:1">O que a empresa TEM</div></div>
+  </div>
+  <div class="beam-row">
+    <div class="beam-label"><span>Passivo + PL · Liabilities + Equity</span><span id="lbl-ppl"></span></div>
+    <div class="beam-bar"><div class="beam-seg seg-passivo" id="seg-passivo"></div><div class="beam-seg seg-pl" id="seg-pl"></div></div>
+  </div>
+  <p class="beam-eq">largura idêntica, sempre. É isso que "balanço" significa.</p>
+  <div class="co-switch">
+    <button class="co-btn on" data-co="aurora">Varejo Aurora</button>
+    <button class="co-btn" data-co="serra">Energia Serra Azul</button>
+    <button class="co-btn" data-co="nuvem">Nuvem Software</button>
+    <button class="co-btn" data-co="pindo">Metalúrgica Pindorama</button>
+    <button class="co-btn" data-co="valeverde">Construtora Vale Verde</button>
+  </div>
+  <p class="co-note" id="co-note"></p>
+</div></header>
+
+<nav><div class="wrap"><div class="nav-in">
+  <button class="tab on" data-p="bp">Balanço</button>
+  <button class="tab" data-p="dre">DRE</button>
+  <button class="tab" data-p="dfc">Fluxo de Caixa</button>
+  <button class="tab" data-p="val">Valuation</button>
+  <button class="tab" data-p="dom">Efeito dominó</button>
+  <button class="tab" data-p="met">Métricas</button>
+  <button class="tab" data-p="sec">Setores</button>
+  <button class="tab" data-p="src">Onde achar os dados</button>
+  <button class="tab" data-p="dcm">DCM</button>
+  <button class="tab" data-p="labdcm">DCM · prática</button>
+  <button class="tab" data-p="rf">Renda Fixa</button>
+  <button class="tab" data-p="labrf">Renda Fixa · prática</button>
+  <button class="tab" data-p="der">Derivativos</button>
+</div></div></nav>
+
+<main class="wrap">
+  <section class="panel on" id="p-bp">
+    <div class="p-head"><h2>Balanço Patrimonial</h2><div class="en">Balance Sheet · a foto</div>
+    <p>Uma foto da empresa num único instante. Não conta o que aconteceu — conta como ela está agora: o que tem, o que deve, e o que sobra pros donos.</p></div>
+    <div class="layout"><div class="stmt" id="s-bp"></div><div class="detail" id="d-bp"><p class="empty">Toque numa linha ao lado.</p></div></div>
+  </section>
+
+  <section class="panel" id="p-dre">
+    <div class="p-head"><h2>DRE</h2><div class="en">Income Statement / P&amp;L · o filme</div>
+    <p>Uma escada. Começa na receita e desce degrau por degrau, tirando um tipo de custo em cada um, até o lucro líquido.</p></div>
+    <div class="layout"><div class="stmt" id="s-dre"></div><div class="detail" id="d-dre"><p class="empty">Toque numa linha ao lado.</p></div></div>
+  </section>
+
+  <section class="panel" id="p-dfc">
+    <div class="p-head"><h2>Fluxo de Caixa</h2><div class="en">Cash Flow Statement · o extrato</div>
+    <p>Lucro é opinião, caixa é fato. Pega o lucro líquido e desfaz tudo que foi contabilizado sem virar dinheiro.</p></div>
+    <div class="layout"><div class="stmt" id="s-dfc"></div><div class="detail" id="d-dfc"><p class="empty">Toque numa linha ao lado.</p></div></div>
+  </section>
+
+  <section class="panel" id="p-dom">
+    <div class="p-head"><h2>Efeito dominó</h2><div class="en">Como um evento atravessa as três</div>
+    <p>Escolha um evento e veja ele empurrar as três demonstrações, na ordem. Se conseguir refazer de cabeça, você entendeu.</p></div>
+    <div class="dom-picks" id="dom-picks"></div>
+    <ol class="steps" id="dom-steps"></ol>
+  </section>
+
+  <section class="panel" id="p-met">
+    <div class="p-head"><h2>Métricas de crédito</h2><div class="en">O que se olha primeiro numa emissão</div>
+    <p>Recalculam sozinhas quando você troca de empresa lá em cima. Compare as três — é aí que a régua fica clara.</p></div>
+    <p class="co-note" id="met-note" style="margin-bottom:22px"></p>
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <section class="panel" id="p-sec">
+    <div class="p-head"><h2>Setores</h2><div class="en">Qual linha importa em cada indústria</div>
+    <p>O esqueleto contábil é igual pra todo mundo. O que muda é qual linha carrega o risco — e é isso que separa análise decorada de análise de verdade.</p></div>
+    <div class="sec-picks" id="sec-picks"></div>
+    <div class="sec-body" id="sec-body"></div>
+  </section>
+
+  <section class="panel" id="p-src">
+    <div class="p-head"><h2>Onde achar os dados</h2><div class="en">Da fonte primária até a planilha</div>
+    <p>Todo número que você viu aqui existe, de graça, publicado por obrigação legal. O trabalho é saber onde procurar e em que ordem ler.</p></div>
+    <div id="src-body"></div>
+  </section>
+
+  <section class="panel" id="p-dcm">
+    <div class="p-head"><h2>DCM — Debt Capital Markets</h2><div class="en">A fábrica de dívida</div>
+    <p>Do zero: o que a área faz, por que ela existe, como uma emissão nasce e morre, quem são as pessoas envolvidas, e o que um analista faz às nove da manhã de uma terça-feira.</p></div>
+    <div id="mod-dcm"></div>
+  </section>
+
+  <section class="panel" id="p-rf">
+    <div class="p-head"><h2>Renda Fixa</h2><div class="en">Fixed Income · o outro lado do balcão</div>
+    <p>DCM cria o papel; renda fixa é o mundo em que esse papel vive depois. Aqui você entende como ele é precificado, por que o preço muda, e por que "fixa" é um nome enganoso.</p></div>
+    <div id="mod-rf"></div>
+  </section>
+
+  <section class="panel" id="p-der">
+    <div class="p-head"><h2>Derivativos</h2><div class="en">Derivatives · contratos sobre outra coisa</div>
+    <p>A parte que assusta mais e precisa menos assustar. Derivativo não é aposta exótica — na maior parte do tempo é o cinto de segurança que permite a empresa emitir dívida com tranquilidade.</p></div>
+    <div id="mod-der"></div>
+  </section>
+
+  <section class="panel" id="p-val">
+    <div class="p-head"><h2>Valuation</h2><div class="en">Quanto vale a empresa · e qual método serve quando</div>
+    <p>Vem logo depois do fluxo de caixa por um motivo: o valor de qualquer empresa é o dinheiro que ela vai gerar no futuro, trazido para hoje. Tudo aqui usa os números da empresa selecionada lá em cima.</p></div>
+    <div id="val-body"></div>
+  </section>
+
+  <section class="panel" id="p-labdcm">
+    <div class="p-head"><h2>DCM na prática</h2><div class="en">Estruture uma emissão de verdade</div>
+    <p>Monte a operação para a empresa selecionada: volume, prazo, indexador, rating. Veja a taxa se formar, o efeito no balanço, o teste de covenant e o cronograma de pagamento.</p></div>
+    <div id="labdcm-body"></div>
+  </section>
+
+  <section class="panel" id="p-labrf">
+    <div class="p-head"><h2>Renda Fixa na prática</h2><div class="en">A mecânica de preço, cupom e duration</div>
+    <p>Mexa nos controles e veja a gangorra funcionar. É a forma mais rápida de fazer o conceito de preço versus taxa virar intuição em vez de decoreba.</p></div>
+    <div id="labrf-body"></div>
+  </section>
+</main>
+
+<footer class="wrap">Números das três empresas são ilustrativos, construídos pra contrastar perfis de crédito reais. Valores em R$ milhões. Para dados reais, use a aba "Onde achar os dados".</footer>
+
+<script>
+const CO={
+ aurora:{nome:"Varejo Aurora S.A.",
+  nota:"Varejista. Ativo dominado por estoque e recebível, dívida baixa, margem apertada e giro rápido. O risco não é o tamanho da dívida — é a demanda cair e o estoque encalhar.",
+  metnota:"Aurora tem folga de alavancagem mas margem fina. Um ano ruim de vendas derruba o EBITDA rápido e a razão de dívida piora sem que ela tenha tomado um real a mais.",
+  bp:{caixa:480,cr:620,est:1150,desp:90,ac:2340,imob:1480,intang:380,anc:1860,ativo:4200,forn:1320,ecp:280,pc:1600,dlp:620,pnc:620,passivo:2220,cap:1100,lucac:880,pl:1980},
+  dre:{rec:6800,cpv:-4420,lb:2380,sga:-1700,ebitda:680,da:-220,ebit:460,fin:-110,ebt:350,imp:-119,ll:231},
+  dfc:{ll:231,da:220,cg:-180,fco:271,capex:-260,fci:-260,div:120,divid:-58,fcf:62,var:73}},
+ serra:{nome:"Energia Serra Azul S.A.",
+  nota:"Distribuidora de energia. Ativo quase todo imobilizado, dívida longa enorme, margem alta e receita previsível. É o perfil clássico de emissor de debênture — o cliente típico de DCM.",
+  metnota:"Serra Azul parece pior no papel, com quase 3x de alavancagem, mas é receita regulada e previsível. Setor previsível sustenta mais dívida. Alavancagem só significa algo comparada ao setor.",
+  bp:{caixa:950,cr:780,est:120,desp:60,ac:1910,imob:9400,intang:690,anc:10090,ativo:12000,forn:540,ecp:900,pc:1440,dlp:6300,pnc:6300,passivo:7740,cap:3000,lucac:1260,pl:4260},
+  dre:{rec:5200,cpv:-2340,lb:2860,sga:-700,ebitda:2160,da:-620,ebit:1540,fin:-720,ebt:820,imp:-279,ll:541},
+  dfc:{ll:541,da:620,cg:-40,fco:1121,capex:-980,fci:-980,div:200,divid:-135,fcf:65,var:206}},
+ nuvem:{nome:"Nuvem Software S.A.",
+  nota:"SaaS. Estoque praticamente zero, caixa gigante vindo de rodadas de capital, margem bruta altíssima e prejuízo contábil por causa do gasto em vendas e amortização. Quase não usa dívida — cresce com equity.",
+  metnota:"Nuvem tem caixa líquido (mais caixa que dívida) e cobertura de juros negativa ao mesmo tempo. Aprenda a ler isso: EBITDA e lucro não servem de régua aqui. Setor de crescimento se avalia por receita recorrente e queima de caixa, não por alavancagem.",
+  bp:{caixa:1400,cr:340,est:0,desp:110,ac:1850,imob:260,intang:900,anc:1160,ativo:3010,forn:190,ecp:70,pc:260,dlp:340,pnc:340,passivo:600,cap:2600,lucac:-190,pl:2410},
+  dre:{rec:1600,cpv:-320,lb:1280,sga:-1150,ebitda:130,da:-180,ebit:-50,fin:-20,ebt:-70,imp:0,ll:-70},
+  dfc:{ll:-70,da:180,cg:60,fco:170,capex:-140,fci:-140,div:0,divid:0,fcf:0,var:30}},
+ pindo:{nome:"Metalúrgica Pindorama S.A.",
+  nota:"Indústria cíclica. Estoque em três estágios, imobilizado pesado, dívida relevante e margem que depende do ciclo econômico. Lucro fino num ano normal — e o ano ruim é o que define o risco de crédito.",
+  metnota:"Pindorama mostra o problema da indústria: 3,0x de alavancagem parece administrável, mas foi calculada num ano razoável. Refaça a conta com o EBITDA de um ano de recessão e o número dobra. Em setor cíclico nunca se analisa a alavancagem do ano bom.",
+  bp:{caixa:620,cr:940,est:1380,desp:70,ac:3010,imob:4200,intang:240,anc:4440,ativo:7450,forn:880,ecp:720,pc:1600,dlp:2400,pnc:2400,passivo:4000,cap:2200,lucac:1250,pl:3450},
+  dre:{rec:6200,cpv:-4650,lb:1550,sga:-640,ebitda:910,da:-430,ebit:480,fin:-310,ebt:170,imp:-58,ll:112},
+  dfc:{ll:112,da:430,cg:-210,fco:332,capex:-380,fci:-380,div:150,divid:-28,fcf:122,var:74}},
+ valeverde:{nome:"Construtora Vale Verde S.A.",
+  nota:"Incorporadora. Estoque é terreno e obra parada por anos, recebível longuíssimo, e receita reconhecida pelo avanço da obra. O caso mais didático de todos: dá lucro contábil e queima caixa ao mesmo tempo.",
+  metnota:"Vale Verde reporta lucro de 59 e fluxo de caixa operacional de −401. Não é erro nem fraude: é o setor. A obra consome caixa hoje e a receita entra ao longo de anos. Aqui, analisar pela DRE leva à conclusão errada — só o fluxo de caixa conta a verdade.",
+  bp:{caixa:540,cr:1960,est:2840,desp:40,ac:5380,imob:180,intang:120,anc:300,ativo:5680,forn:620,ecp:840,pc:1460,dlp:1580,pnc:1580,passivo:3040,cap:1900,lucac:740,pl:2640},
+  dre:{rec:3100,cpv:-2290,lb:810,sga:-420,ebitda:390,da:-60,ebit:330,fin:-240,ebt:90,imp:-31,ll:59},
+  dfc:{ll:59,da:60,cg:-520,fco:-401,capex:-40,fci:-40,div:400,divid:0,fcf:400,var:-41}}
+};
+
+const BP=[
+ {g:"Ativo Circulante · Current Assets"},
+ {k:"caixa",c:"ativo",pt:"Caixa e Equivalentes",en:"Cash & Cash Equivalents",
+  oq:"Dinheiro de verdade: conta bancária e aplicações resgatáveis em pouquíssimo tempo sem perder valor. A linha mais líquida que existe.",
+  cola:"É a única linha do balanço que você poderia sacar hoje num caixa eletrônico. Todo o resto é promessa, coisa ou papel.",
+  cx:["Recebe o resultado final do Fluxo de Caixa — a variação do período cai aqui.","Entra no cálculo de dívida líquida (dívida total menos caixa).","Caixa alto pode ser força ou ineficiência: dinheiro parado rende menos que o custo da dívida."]},
+ {k:"cr",c:"ativo",pt:"Contas a Receber",en:"Accounts Receivable",
+  oq:"Vendas já feitas e já registradas como receita, que o cliente ainda não pagou. Dinheiro prometido.",
+  cola:"É a distância entre 'vendi' e 'recebi'. Quando cresce mais rápido que a receita, a empresa está vendendo pra quem demora a pagar.",
+  cx:["Nasce da Receita Líquida na DRE — vendeu a prazo, entra aqui.","Aumento consome caixa no Fluxo de Caixa, via capital de giro.","Divida por receita e multiplique por 365: dá os dias de recebimento (DSO)."]},
+ {k:"est",c:"ativo",pt:"Estoques",en:"Inventory",
+  oq:"Produtos já comprados ou fabricados e ainda não vendidos. Dinheiro parado em forma de mercadoria.",
+  cola:"É dinheiro dormindo na prateleira. Só acorda quando vira venda — e aí sai daqui e vira CPV na DRE.",
+  cx:["Ao ser vendido, vira CPV na DRE e reduz esta linha.","Aumento consome caixa no Fluxo de Caixa.","Em varejo é a maior linha do ativo; em SaaS é praticamente zero — compare Aurora e Nuvem."]},
+ {k:"desp",c:"ativo",pt:"Despesas Antecipadas",en:"Prepaid Expenses",
+  oq:"Coisas já pagas e ainda não usadas: aluguel adiantado, seguro anual pago de uma vez.",
+  cola:"Você já pagou o streaming do ano inteiro. Os meses que faltam ainda são seus — por isso viram ativo, não despesa.",
+  cx:["Vira despesa na DRE aos poucos, conforme é consumida.","O caixa já saiu antes, então não aparece de novo no fluxo depois."]},
+ {k:"ac",c:"ativo",t:1,pt:"Total do Ativo Circulante",en:"Total Current Assets",
+  oq:"A soma de tudo que vira dinheiro em até 12 meses.",
+  cola:"Circulante = curto prazo = cabe dentro de um ano. Essa régua de 12 meses divide o balanço inteiro, dos dois lados.",
+  cx:["Comparado ao Passivo Circulante, dá a liquidez corrente.","Ativo circulante menos passivo circulante é o capital de giro líquido."]},
+ {g:"Ativo Não Circulante · Non-Current Assets"},
+ {k:"imob",c:"ativo",pt:"Imobilizado",en:"Property, Plant & Equipment (PP&E)",
+  oq:"Bens físicos de longa duração: terreno, fábrica, loja, máquina, frota, linha de transmissão.",
+  cola:"É o corpo da empresa. Não é pra vender — é com o que ela produz. Vale o custo de compra menos a depreciação acumulada.",
+  cx:["Cresce com CAPEX no Fluxo de Caixa.","Encolhe com Depreciação, que vira despesa na DRE.","Ativo pesado costuma vir com dívida longa — é onde DCM atua. Compare Serra Azul (9.400) com Nuvem (260)."]},
+ {k:"intang",c:"ativo",pt:"Intangível e Ágio",en:"Intangibles & Goodwill",
+  oq:"Ativos sem corpo físico: marca, software, licença, carteira de clientes. Ágio é o que se pagou a mais numa aquisição.",
+  cola:"É o que você não consegue chutar. Vale muito, mas se a empresa quebrar é a primeira coisa que vira pó — por isso credor desconta.",
+  cx:["Amortização reduz esta linha e vira despesa na DRE.","Analista de crédito calcula PL tangível: PL menos intangível.","Ágio alto pode virar impairment — baixa contábil que derruba o lucro sem tirar um real do caixa."]},
+ {k:"anc",c:"ativo",t:1,pt:"Total do Ativo Não Circulante",en:"Total Non-Current Assets",
+  oq:"Tudo que não vira dinheiro dentro de um ano.",
+  cola:"Se o circulante é o que a empresa usa, o não circulante é o que a empresa é.",
+  cx:["Quanto maior o peso aqui, mais a empresa depende de dívida longa.","Existe uma regra de ouro: financie ativo longo com dívida longa. Quem financia usina com dívida de 12 meses vive em risco de refinanciamento."]},
+ {k:"ativo",c:"ativo",t:1,pt:"ATIVO TOTAL",en:"TOTAL ASSETS",
+  oq:"Tudo que a empresa controla e que pode gerar benefício futuro.",
+  cola:"Esse número é sagrado: tem que bater exatamente com Passivo + PL. Se não bate, tem erro — sem exceção.",
+  cx:["= Passivo Total + Patrimônio Líquido, sempre.","Receita ÷ ativo total dá o giro do ativo: quanto de venda cada real investido produz."]},
+ {g:"Passivo Circulante · Current Liabilities"},
+ {k:"forn",c:"passivo",pt:"Fornecedores",en:"Accounts Payable",
+  oq:"O que a empresa comprou e ainda não pagou. É crédito de graça, sem juros.",
+  cola:"É o espelho de Contas a Receber, virado ao contrário. Lá ela espera receber; aqui ela faz o outro esperar.",
+  cx:["Cresce junto com Estoques e CPV.","Aumento gera caixa no fluxo — a empresa segurou o pagamento.","Alongar prazo de fornecedor é a alavanca de caixa mais barata que existe: vem antes de qualquer dívida."]},
+ {k:"ecp",c:"passivo",pt:"Empréstimos de Curto Prazo",en:"Short-term Debt",
+  oq:"Dívida que vence em até 12 meses, incluindo a parcela da dívida longa que vence no próximo ano.",
+  cola:"É a conta que chega antes. Empresa raramente quebra por ter muita dívida — quebra por ter dívida vencendo agora sem caixa pra pagar.",
+  cx:["Entra na dívida total e na dívida líquida.","Gera juros no Resultado Financeiro da DRE.","Trocar isso por dívida longa é o trabalho clássico de DCM: alongar o perfil."]},
+ {g:"Passivo Não Circulante · Non-Current Liabilities"},
+ {k:"dlp",c:"passivo",pt:"Dívida de Longo Prazo",en:"Long-term Debt",
+  oq:"Dívida que vence depois de 12 meses: debêntures, bonds, financiamento de projeto, CRA/CRI. É o produto que DCM cria.",
+  cola:"Essa é a linha da sua área. Quando uma empresa emite debênture, é aqui que o dinheiro pousa no balanço — e é aqui que ele fica anos.",
+  cx:["Aumenta quando entra captação no Fluxo de Caixa.","Gera despesa de juros na DRE todo período até vencer.","Dividida pelo EBITDA, define se a emissão sai barata ou cara.","A nota explicativa da dívida traz o cronograma de vencimentos — leia sempre, é onde mora o risco de refinanciamento."]},
+ {k:"passivo",c:"passivo",t:1,pt:"PASSIVO TOTAL",en:"TOTAL LIABILITIES",
+  oq:"Tudo que a empresa deve pra terceiros: banco, fornecedor, investidor de dívida, governo.",
+  cola:"Passivo não é coisa ruim. É de onde vem o dinheiro pra crescer. Ruim é passivo maior que a capacidade de pagar.",
+  cx:["Passivo ÷ PL dá a alavancagem contábil.","Credores recebem antes de acionistas se algo der errado — é a hierarquia de senioridade."]},
+ {g:"Patrimônio Líquido · Shareholders' Equity"},
+ {k:"cap",c:"pl",pt:"Capital Social",en:"Share Capital",
+  oq:"Dinheiro que os sócios colocaram comprando ações. Não é empréstimo — não tem data pra devolver.",
+  cola:"A diferença fundamental: dívida tem prazo e juros, equity não tem nem um nem outro. Em troca, o acionista manda e o credor não.",
+  cx:["Cresce em aumento de capital ou IPO — território de ECM, não DCM.","Nuvem tem 2.600 aqui e quase nenhuma dívida: cresceu vendendo participação, não tomando emprestado."]},
+ {k:"lucac",c:"pl",pt:"Lucros ou Prejuízos Acumulados",en:"Retained Earnings",
+  oq:"A soma de todos os lucros que a empresa já teve e não distribuiu. Se houve prejuízo, fica negativo.",
+  cola:"É a ponte entre DRE e Balanço. Todo ano o lucro líquido cai aqui dentro. Sem essa linha, as duas demonstrações não se falariam.",
+  cx:["Recebe o Lucro Líquido da DRE a cada período.","Diminui quando a empresa paga dividendos.","Nuvem tem −190 aqui: acumulou prejuízo. Isso não a impede de ter PL alto, porque o capital dos sócios cobre."]},
+ {k:"pl",c:"pl",t:1,pt:"PATRIMÔNIO LÍQUIDO",en:"TOTAL EQUITY",
+  oq:"O que sobraria pros donos se a empresa vendesse todo o ativo e pagasse todo o passivo.",
+  cola:"A casa financiada: imóvel de 500 mil, dívida de 300 mil, seu de verdade são 200 mil. Esses 200 são o PL.",
+  cx:["= Ativo Total − Passivo Total, por definição.","Funciona como colchão: é o quanto o ativo pode desvalorizar antes de o credor perder dinheiro.","Lucro líquido ÷ PL dá o ROE."]}
+];
+
+const DRE=[
+ {k:"rec",c:"ativo",pt:"Receita Líquida",en:"Net Revenue",
+  oq:"Tudo que a empresa vendeu no período, já descontados impostos sobre venda e devoluções. A primeira linha — a top line.",
+  cola:"Receita é reconhecida quando a empresa entrega, não quando recebe. Por isso existe receita recorde com caixa no vermelho.",
+  cx:["Vendas a prazo viram Contas a Receber no Balanço.","É o denominador de toda margem.","Em SaaS, olhe receita recorrente (ARR) e não só a receita do período — a qualidade da receita muda o valor dela."]},
+ {k:"cpv",c:"passivo",pt:"CPV / CMV",en:"COGS — Cost of Goods Sold",
+  oq:"O custo direto do que foi vendido: mercadoria, matéria-prima, salário de quem produz. Só entra o que está grudado no produto.",
+  cola:"Se vendesse uma unidade a menos, esse custo sumiria junto. Se não sumiria, não é CPV — é despesa operacional.",
+  cx:["Sai da linha de Estoques do Balanço.","Define a margem bruta, que revela poder de preço.","Nuvem tem CPV de 20% da receita; Aurora, 65%. É a diferença entre vender software e vender mercadoria."]},
+ {k:"lb",c:"ativo",t:1,pt:"Lucro Bruto",en:"Gross Profit",
+  oq:"Receita menos CPV. O que sobra do produto em si, antes de qualquer estrutura.",
+  cola:"Responde: o negócio em si dá dinheiro? Se o lucro bruto é magro, nenhum corte administrativo salva.",
+  cx:["Margem bruta é o teto de tudo: nenhuma outra margem pode ser maior que ela.","Varejo tem margem baixa e giro alto; software, o oposto."]},
+ {k:"sga",c:"passivo",pt:"Despesas Operacionais",en:"SG&A — Selling, General & Administrative",
+  oq:"O custo de manter a empresa de pé: marketing, RH, jurídico, aluguel do escritório, salário administrativo.",
+  cola:"É tudo que continua sendo pago num mês em que a empresa não vendeu nada. Gordura fixa.",
+  cx:["SG&A muito fixo amplifica quedas de receita — é a alavancagem operacional.","Em SaaS, boa parte do SG&A é custo de aquisição de cliente: gasto hoje pra receita nos próximos anos."]},
+ {k:"ebitda",c:"ativo",t:1,pt:"EBITDA",en:"EBITDA",
+  oq:"Lucro antes de juros, impostos, depreciação e amortização. Mostra o quanto a operação gera, ignorando como foi financiada e como os ativos envelhecem.",
+  cola:"É a métrica favorita de crédito porque isola a operação. Duas empresas iguais com dívidas diferentes têm lucro diferente e EBITDA parecido.",
+  cx:["Denominador de Dívida Líquida/EBITDA — a métrica número um numa emissão.","É proxy de caixa, não caixa: ignora capital de giro e CAPEX.","Cuidado com EBITDA ajustado nos releases: cada empresa ajusta o que quer. Sempre reconstrua a partir da DRE auditada."]},
+ {k:"da",c:"passivo",pt:"Depreciação e Amortização",en:"D&A",
+  oq:"O reconhecimento de que máquinas e prédios perdem valor com o uso. Nenhum dinheiro sai da empresa nessa linha.",
+  cola:"É a única despesa grande que não dói no bolso. A empresa pagou lá atrás, no CAPEX; agora só espalha o custo pelos anos de uso.",
+  cx:["Reduz Imobilizado no Balanço.","É somada de volta no Fluxo de Caixa, porque nunca saiu caixa.","É o D e o A do EBITDA — tirar isso é o ponto inteiro da métrica."]},
+ {k:"ebit",c:"ativo",t:1,pt:"EBIT / Lucro Operacional",en:"EBIT — Operating Income",
+  oq:"O lucro da operação depois de contar o desgaste dos ativos, antes de juros e impostos.",
+  cola:"EBITDA finge que máquina não envelhece; EBIT admite que envelhece. Pra ativo pesado, EBIT é o número mais honesto.",
+  cx:["Dividido pelos juros, dá a cobertura de juros.","Em empresa de ativo pesado, a distância entre EBITDA e EBIT é enorme — veja Serra Azul: 2.160 contra 1.540."]},
+ {k:"fin",c:"passivo",pt:"Resultado Financeiro",en:"Net Interest Expense",
+  oq:"Juros pagos sobre toda a dívida, menos o rendimento das aplicações.",
+  cola:"É a fatura da estrutura de capital. Onde a decisão de emitir dívida, tomada anos atrás, aparece todo trimestre.",
+  cx:["Vem das linhas de dívida do Balanço.","Sobe quando a Selic sobe, se a dívida for pós-fixada em CDI.","É a razão de existir do trabalho de DCM: reduzir esse número alongando prazo e melhorando taxa."]},
+ {k:"ebt",c:"ativo",t:1,pt:"LAIR / EBT",en:"Earnings Before Tax",
+  oq:"Lucro antes do imposto de renda. EBIT menos o resultado financeiro.",
+  cola:"É a base sobre a qual o governo calcula. Note: juros entram antes do imposto — dívida gera economia fiscal, equity não.",
+  cx:["A dedutibilidade dos juros é um argumento técnico central a favor de financiar com dívida."]},
+ {k:"imp",c:"passivo",pt:"Impostos sobre o Lucro",en:"Income Taxes",
+  oq:"IRPJ e CSLL sobre o lucro — no lucro real, tipicamente 34% no Brasil.",
+  cola:"É a linha que Tax Operations existe pra controlar e reportar. O que você faz no dia a dia mora aqui.",
+  cx:["Diferenças entre regra contábil e fiscal criam tributos diferidos no Balanço.","Empresa com prejuízo acumulado tem crédito fiscal a usar no futuro — Nuvem paga zero de imposto por isso."]},
+ {k:"ll",c:"pl",t:1,pt:"Lucro Líquido",en:"Net Income",
+  oq:"O que sobra pros acionistas depois de tudo. A bottom line.",
+  cola:"Essa linha não morre aqui: viaja pro Balanço (vira Lucros Acumulados) e abre o Fluxo de Caixa. É o nó que amarra as três.",
+  cx:["Vai pra Lucros Acumulados no PL.","É a primeira linha do Fluxo de Caixa Operacional.","Dividido pelo PL, dá o ROE."]}
+];
+
+const DFC=[
+ {g:"Fluxo Operacional · Cash Flow from Operations"},
+ {k:"ll",c:"pl",pt:"Lucro Líquido (ponto de partida)",en:"Net Income",
+  oq:"O fluxo não começa do zero: pega o lucro pronto da DRE e vai corrigindo o que não foi dinheiro.",
+  cola:"É conferir o extrato contra a nota fiscal. O lucro é o registrado; o fluxo descobre quanto disso caiu na conta.",
+  cx:["Vem direto da última linha da DRE."]},
+ {k:"da",c:"ativo",pt:"(+) Depreciação e Amortização",en:"(+) D&A",
+  oq:"Somada de volta porque foi descontada na DRE mas nenhum real saiu.",
+  cola:"O primeiro ajuste que todo mundo aprende e o mais revelador: lucro e caixa se separam já na segunda linha.",
+  cx:["Espelha a linha de D&A na DRE.","Em ativo pesado, esse número sozinho supera o lucro líquido — Serra Azul: 620 contra 541."]},
+ {k:"cg",c:"passivo",pt:"(±) Variação do Capital de Giro",en:"(±) Change in Working Capital",
+  oq:"Ajusta o descompasso entre vender e receber, comprar e pagar. Recebível e estoque subindo consomem caixa; fornecedor subindo libera.",
+  cola:"É a linha que explica por que empresa lucrativa quebra. Crescer rápido significa comprar estoque e vender a prazo antes de receber.",
+  cx:["Vem de Contas a Receber, Estoques e Fornecedores no Balanço.","É o motivo de EBITDA não ser sinônimo de caixa.","Em SaaS pode ser positiva: o cliente paga o ano inteiro adiantado."]},
+ {k:"fco",c:"ativo",t:1,pt:"= Fluxo de Caixa Operacional",en:"= Cash Flow from Operations (CFO)",
+  oq:"O dinheiro que a operação gerou de fato, sem contar investimento nem financiamento.",
+  cola:"Negativo por vários períodos seguidos significa queimar caixa pra operar — e precisar de dívida ou sócio só pra existir.",
+  cx:["É a fonte primária de pagamento da dívida.","FCO menos CAPEX dá o fluxo de caixa livre.","Compare FCO com lucro líquido ao longo de anos: se o lucro cresce e o FCO não, investigue o capital de giro."]},
+ {g:"Fluxo de Investimento · Cash Flow from Investing"},
+ {k:"capex",c:"passivo",pt:"CAPEX",en:"Capital Expenditures",
+  oq:"Dinheiro gasto comprando ou construindo ativo de longa duração: máquina, loja nova, subestação.",
+  cola:"CAPEX não passa pela DRE na hora. Vira ativo no Balanço e só aparece na DRE depois, fatiado em depreciação.",
+  cx:["Aumenta Imobilizado no Balanço.","Vira D&A na DRE nos anos seguintes.","Separe CAPEX de manutenção (obrigatório) de CAPEX de expansão (opcional) — só o primeiro é inescapável."]},
+ {k:"fci",c:"passivo",t:1,pt:"= Fluxo de Investimento",en:"= Cash Flow from Investing (CFI)",
+  oq:"O caixa líquido usado em investimentos. Quase sempre negativo em empresa que cresce.",
+  cola:"Investimento negativo é sinal de saúde. CFI positivo geralmente significa venda de ativo — vale entender por quê.",
+  cx:["Comparado ao FCO, mostra se a empresa se autofinancia ou precisa captar."]},
+ {g:"Fluxo de Financiamento · Cash Flow from Financing"},
+ {k:"div",c:"pl",pt:"Captação e Amortização de Dívida",en:"Debt Issued / Repaid",
+  oq:"Entrada de dinheiro de nova dívida, menos o principal pago. A emissão de debênture entra exatamente aqui.",
+  cola:"É onde uma operação de DCM aparece pela primeira vez, no dia da liquidação. No balanço, ela pousa em Dívida de Longo Prazo.",
+  cx:["Aumenta a Dívida de Longo Prazo no Balanço.","Gera juros futuros no Resultado Financeiro.","Só o principal aparece aqui; os juros ficam no fluxo operacional."]},
+ {k:"divid",c:"pl",pt:"Dividendos Pagos",en:"Dividends Paid",
+  oq:"Parte do lucro distribuída aos acionistas em dinheiro.",
+  cola:"É quando o lucro sai da empresa de vez. Contrato de debênture costuma limitar dividendo se a alavancagem passar de um teto.",
+  cx:["Reduz Lucros Acumulados no PL.","Dividendo alto com dívida alta é sinal de alerta para credor.","Essa restrição contratual chama-se covenant — e negociar isso é parte do trabalho de DCM."]},
+ {k:"fcf",c:"pl",t:1,pt:"= Fluxo de Financiamento",en:"= Cash Flow from Financing (CFF)",
+  oq:"O saldo entre o que veio de credores e sócios e o que voltou pra eles.",
+  cola:"Positivo significa que captou mais do que devolveu. Normal em expansão, preocupante em fase madura.",
+  cx:["É o bloco que mais reflete decisões de estrutura de capital."]},
+ {k:"var",c:"ativo",t:1,pt:"= Variação de Caixa no Período",en:"= Net Change in Cash",
+  oq:"A soma dos três blocos. Quanto o saldo bancário mudou do começo ao fim.",
+  cola:"É a prova real: some ao caixa inicial e você chega exatamente na linha de Caixa do Balanço. Se não chega, tem erro.",
+  cx:["Alimenta Caixa e Equivalentes no Balanço.","Fecha o circuito: DRE → Fluxo → Balanço → DRE do período seguinte."]}
+];
+
+const DOM=[
+ {t:"Emitir R$500 mi em debêntures a 12% a.a.",
+  s:[{w:"Fluxo de Caixa · Financiamento",a:"Entrada de R$500 mi em captação",g:"up",y:"É a liquidação. O dinheiro cai na conta no dia em que a emissão liquida — a primeira aparição de um trabalho de DCM nas demonstrações."},
+     {w:"Balanço · Ativo",a:"Caixa sobe R$500 mi",g:"up",y:"O ativo cresceu 500 sem que a empresa tenha vendido nada."},
+     {w:"Balanço · Passivo",a:"Dívida de Longo Prazo sobe R$500 mi",g:"up",y:"E fecha: ativo +500, passivo +500, PL parado. Emitir dívida não deixa a empresa mais rica — deixa mais líquida e mais alavancada."},
+     {w:"DRE · Resultado Financeiro",a:"R$60 mi de juros por ano, daqui em diante",g:"down",y:"A conta chega. Todo ano até o vencimento essa emissão custa 60 de lucro. É esse número que DCM tenta minimizar negociando a taxa."},
+     {w:"DRE · Lucro Líquido",a:"Cai cerca de R$40 mi por ano",g:"down",y:"60 de juros menos 34% de economia fiscal dá quase 40. Repare: juros reduzem imposto — a vantagem fiscal da dívida sobre o equity."},
+     {w:"Métricas",a:"Dívida Líquida/EBITDA sobe; cobertura cai",g:"down",y:"EBITDA não mudou nada, porque emitir dívida não é operação. Só o numerador cresceu. Se passar do limite contratual, quebra covenant."}]},
+ {t:"Vender R$100 mi a prazo, 40% de margem",
+  s:[{w:"DRE · Receita",a:"Receita sobe R$100 mi",g:"up",y:"Reconhecida na entrega, não no recebimento. A DRE registra os 100 hoje, sem um centavo ter entrado."},
+     {w:"DRE · CPV",a:"Custo de R$60 mi reconhecido",g:"down",y:"O produto sai do estoque e vira custo no mesmo momento da receita. É o princípio da competência: casar receita com o custo que a gerou."},
+     {w:"Balanço · Ativo",a:"Estoque −60, Contas a Receber +100",g:"flat",y:"O ativo se transformou: saiu mercadoria, entrou promessa. Total subiu 40 — exatamente o lucro bruto."},
+     {w:"Balanço · PL",a:"Lucros Acumulados sobem",g:"up",y:"O outro lado se ajusta. Ativo +40, PL +lucro correspondente. A equação nunca desequilibra."},
+     {w:"Fluxo de Caixa",a:"Lucro sobe, capital de giro devolve quase tudo",g:"flat",y:"O lucro entra no topo e a variação de capital de giro tira quase tudo, porque o recebível cresceu. Caixa gerado: quase zero. Crescer com prazo longo consome dinheiro."}]},
+ {t:"Comprar máquina de R$200 mi à vista",
+  s:[{w:"Fluxo · Investimento",a:"Saída de R$200 mi em CAPEX",g:"down",y:"O dinheiro sai hoje, inteiro. Nesse bloco, não no operacional — não é custo de operar, é investimento em capacidade."},
+     {w:"Balanço · Ativo",a:"Caixa −200, Imobilizado +200",g:"flat",y:"Troca dentro do próprio ativo: dinheiro virou máquina. Total, passivo e PL não mudam."},
+     {w:"DRE · hoje",a:"Nenhum efeito no lucro do período",g:"flat",y:"O ponto que mais confunde: gastou 200 milhões e o lucro não sentiu. CAPEX não passa pela DRE na compra."},
+     {w:"DRE · próximos 10 anos",a:"Depreciação de R$20 mi por ano",g:"down",y:"O custo aparece fatiado pela vida útil. É assim que a DRE reconhece que a máquina está sendo consumida."},
+     {w:"Fluxo · próximos anos",a:"Depreciação somada de volta, todo ano",g:"up",y:"E o fluxo desfaz o ajuste, porque o dinheiro saiu no ano zero. Entendeu esse vai e volta? Entendeu competência versus caixa."}]},
+ {t:"Alongar dívida: curto prazo vira debênture longa",
+  s:[{w:"Balanço · Passivo Circulante",a:"Empréstimos de Curto Prazo caem",g:"up",y:"A dívida que venceria nos próximos meses foi liquidada com o dinheiro da nova emissão."},
+     {w:"Balanço · Não Circulante",a:"Dívida de Longo Prazo sobe igual",g:"flat",y:"A dívida total não mudou nada. O que mudou foi o prazo — e prazo é metade do risco de crédito."},
+     {w:"Liquidez",a:"Liquidez corrente melhora",g:"up",y:"O passivo circulante encolheu sem o ativo circulante mudar. A empresa comprou fôlego."},
+     {w:"DRE · Resultado Financeiro",a:"Pode subir ou cair, conforme a taxa",g:"flat",y:"Dívida longa costuma custar mais por ano, porque o investidor cobra prêmio pra esperar. A empresa paga um pouco mais pra não rolar dívida todo ano."},
+     {w:"Risco de refinanciamento",a:"Cai bastante",g:"up",y:"É este o produto que DCM realmente vende. Não é dinheiro — é tempo. E tempo é o que impede uma empresa boa de quebrar num mercado ruim."}]},
+ {t:"Impairment: baixar R$300 mi de ágio",
+  s:[{w:"Balanço · Ativo",a:"Intangível cai R$300 mi",g:"down",y:"A empresa reconhece que uma aquisição passada não vale o que se pagou. O ativo encolhe de uma vez."},
+     {w:"DRE",a:"Despesa de R$300 mi, lucro despenca",g:"down",y:"Entra como despesa não recorrente. Pode transformar um ano lucrativo em prejuízo enorme."},
+     {w:"Balanço · PL",a:"Lucros Acumulados caem R$300 mi",g:"down",y:"E o balanço fecha de novo: ativo −300, PL −300. A alavancagem piora sem que um real de dívida tenha sido tomado."},
+     {w:"Fluxo de Caixa",a:"Zero. Nenhum efeito no caixa.",g:"flat",y:"Aqui está a lição inteira: uma perda gigantesca na DRE, e o caixa não sentiu nada. Por isso o fluxo soma essa despesa de volta, igual à depreciação."},
+     {w:"Métricas",a:"EBITDA intacto, alavancagem contábil piora",g:"flat",y:"EBITDA exclui impairment por definição. É exatamente por isso que crédito prefere EBITDA a lucro líquido: ele não é distorcido por baixas contábeis."}]},
+ {t:"Selic sobe 3 pontos, com dívida em CDI",
+  s:[{w:"DRE · Resultado Financeiro",a:"Despesa de juros sobe imediatamente",g:"down",y:"Dívida pós-fixada em CDI reprecifica sozinha. A empresa não fez nada e a conta subiu — é risco de taxa de juros, não de crédito."},
+     {w:"DRE · Lucro Líquido",a:"Cai, sem a operação ter piorado",g:"down",y:"Receita igual, EBITDA igual, lucro menor. Isso separa performance operacional de estrutura de capital."},
+     {w:"Fluxo de Caixa",a:"FCO cai — juros saem do operacional",g:"down",y:"Detalhe técnico importante: no padrão brasileiro os juros pagos ficam no fluxo operacional, não no de financiamento. Então a alta de Selic bate direto no FCO."},
+     {w:"Métricas",a:"Cobertura de juros cai; alavancagem fica igual",g:"down",y:"A dívida não cresceu, então Dívida/EBITDA não muda. Mas a capacidade de pagar caiu. Por isso nunca se olha uma métrica sozinha."},
+     {w:"Decisão de DCM",a:"Vira janela pra emitir prefixado ou em IPCA",g:"up",y:"É aqui que o time atua: propor trocar exposição a CDI por taxa fixa ou indexada à inflação. A conversa deixa de ser sobre quanto captar e passa a ser sobre em qual indexador."}]}
+];
+
+const SEC=[
+ {n:"Varejo",sub:"Retail · gira estoque, margem fina",
+  mot:"Receita é volume vezes ticket médio, e a coisa mais observada é a venda em mesmas lojas (SSS), que separa crescimento real de crescimento por abrir loja nova.",
+  bp:"A ação está em Estoques e Fornecedores. Estoque encalhado é o primeiro sintoma de problema, e vem antes de qualquer queda de lucro aparecer.",
+  dre:"Margem bruta e margem EBITDA. Como a margem é fina, uma variação de 1 ponto percentual muda o lucro de forma dramática.",
+  dfc:"Capital de giro domina tudo. Varejo bom tem ciclo de caixa curto ou até negativo: recebe do cliente antes de pagar o fornecedor.",
+  kpis:[["Ciclo de conversão de caixa","dias de estoque + dias de recebimento − dias de pagamento","Se der negativo, o fornecedor está financiando a operação de graça. É o santo graal do varejo."],
+        ["Venda em mesmas lojas (SSS)","receita de lojas com +12 meses","Isola crescimento orgânico. Crescer só abrindo loja esconde uma operação que está piorando."],
+        ["Giro de estoque","CPV ÷ estoque médio","Quantas vezes o estoque roda no ano. Caindo, é alerta de encalhe."],
+        ["Margem EBITDA","EBITDA ÷ receita","Costuma ficar em faixa de um dígito. Comparar com o setor importa mais que o número absoluto."]],
+  flags:["Estoque crescendo bem mais rápido que a receita.","Prazo de fornecedor esticando muito rápido — pode ser aperto de caixa disfarçado.","Receita crescendo só por abertura de loja, com SSS estagnado."],
+  dcm:"Costuma captar em prazos mais curtos, muito ligado a capital de giro e sazonalidade. CRI de securitização de recebível de cartão é estrutura comum."},
+
+ {n:"Energia e Saneamento",sub:"Utilities · ativo pesado, receita regulada",
+  mot:"Receita vem de tarifa definida por regulador, corrigida em ciclos. Previsibilidade altíssima, mas com risco regulatório concentrado.",
+  bp:"Imobilizado é quase todo o ativo, e a dívida de longo prazo é enorme por consequência. A nota de vencimentos da dívida é leitura obrigatória.",
+  dre:"EBITDA e a distância entre EBITDA e EBIT, que é gigante por causa da depreciação. Resultado financeiro é uma das maiores linhas da demonstração.",
+  dfc:"CAPEX recorrente e obrigatório. Boa parte é imposta pelo regulador, então não dá pra cortar num ano ruim.",
+  kpis:[["Dívida Líquida / EBITDA","(dívida − caixa) ÷ EBITDA","O setor tolera 3x a 4x com naturalidade, porque a receita é previsível. O mesmo número em varejo seria alarmante."],
+        ["Cobertura de juros","EBITDA ÷ juros","Como a dívida é grande, essa métrica pega o aperto antes da alavancagem."],
+        ["CAPEX ÷ receita","","Mede o quanto o negócio exige de reinvestimento só pra continuar existindo."],
+        ["Perdas e inadimplência","","No caso de distribuição, é o indicador operacional que mais afeta margem."]],
+  flags:["Revisão tarifária desfavorável no horizonte próximo.","Concentração de vencimentos de dívida num mesmo ano.","CAPEX obrigatório maior do que a geração de caixa operacional."],
+  dcm:"É o setor emissor por excelência. Debênture incentivada de infraestrutura, prazos de 7 a 15 anos, muitas vezes indexada a IPCA — casando o indexador da dívida com o da tarifa."},
+
+ {n:"Bancos e Serviços Financeiros",sub:"Financials · o balanço é o produto",
+  mot:"Ganha na diferença entre o juro que cobra e o juro que paga para captar. Essa diferença é a margem financeira.",
+  bp:"Estrutura completamente diferente: não tem estoque nem CPV. O ativo é a carteira de crédito; o passivo são os depósitos. Dívida não é um problema — é a matéria-prima.",
+  dre:"Margem financeira líquida e provisão para devedores duvidosos (PDD). A PDD é a linha que antecipa a perda antes de ela acontecer.",
+  dfc:"Menos informativo que nos outros setores. O que se acompanha é a evolução da carteira e da captação.",
+  kpis:[["Índice de Basileia","capital ÷ ativo ponderado pelo risco","Mede solvência. É regulatório, com piso obrigatório — abaixo dele o banco sofre intervenção."],
+        ["Inadimplência (NPL)","créditos vencidos +90 dias ÷ carteira","O termômetro da qualidade do crédito concedido."],
+        ["Margem financeira líquida (NIM)","","A diferença entre o que rende o ativo e o que custa o passivo."],
+        ["Índice de eficiência","despesas ÷ receitas","Quanto menor, melhor. Mede o custo de operar o banco."]],
+  flags:["Carteira crescendo muito rápido: costuma significar crédito concedido com critério mais frouxo.","PDD caindo enquanto a inadimplência sobe.","Dependência excessiva de captação de curto prazo."],
+  dcm:"Bancos são emissores frequentes (letras financeiras) e também os estruturadores das emissões dos outros. Analisar banco exige um manual próprio — não aplique as métricas de empresa aqui."},
+
+ {n:"Tecnologia e SaaS",sub:"Software · receita recorrente, prejuízo contábil",
+  mot:"Receita recorrente por assinatura. O que importa não é a venda do período, mas quanto do contrato se repete e por quantos anos.",
+  bp:"Estoque zero, caixa alto vindo de rodadas, intangível relevante. Receita diferida (o que o cliente pagou adiantado) é uma linha de passivo que na verdade é boa notícia.",
+  dre:"Margem bruta muito alta e SG&A gigante. O prejuízo costuma ser escolha, não acidente: gasta-se hoje pra ter receita nos próximos anos.",
+  dfc:"O número central. Empresa que dá prejuízo contábil e gera caixa positivo é normal aqui. Veja Nuvem: prejuízo de 70 e FCO de +170.",
+  kpis:[["Receita recorrente anual (ARR)","","A base real do negócio. Mais importante do que a receita da DRE."],
+        ["Net Revenue Retention","receita da base antiga hoje ÷ há 12 meses","Acima de 100% significa que os clientes existentes gastam mais com o tempo — o indicador mais poderoso de SaaS."],
+        ["Churn","% de clientes ou receita perdida","Determina quanto tempo a receita dura. Churn alto torna o crescimento uma esteira rolante."],
+        ["Queima de caixa e runway","caixa ÷ queima mensal","Quantos meses de vida sem captar de novo. Substitui a alavancagem como métrica de risco."]],
+  flags:["Crescimento de receita desacelerando com custo de aquisição subindo.","Runway curto sem rodada contratada.","Muita receita concentrada em poucos clientes grandes."],
+  dcm:"Raramente emite dívida tradicional — não tem ativo pra dar em garantia nem EBITDA pra sustentar alavancagem. Cresce por equity, e quando usa dívida é venture debt ou estrutura conversível."},
+
+ {n:"Indústria",sub:"Manufacturing · ciclo e capacidade",
+  mot:"Volume produzido vezes preço, fortemente ligado ao ciclo econômico. Receita cai antes do PIB e volta depois.",
+  bp:"Estoque em três estágios (matéria-prima, em processo, acabado) e imobilizado relevante. Muitas vezes há exposição cambial em insumos.",
+  dre:"Margem bruta e a separação entre custo fixo e variável. Custo fixo alto significa que a queda de volume derruba a margem desproporcionalmente.",
+  dfc:"CAPEX cíclico e capital de giro pesado. Nos dois casos, o timing costuma ser o pior possível: precisa investir quando o mercado está aquecido e caro.",
+  kpis:[["Utilização da capacidade","","Abaixo de 70% a diluição de custo fixo some e a margem despenca."],
+        ["Alavancagem operacional","variação do EBIT ÷ variação da receita","Mede o quanto o lucro amplifica a receita, pra cima e pra baixo."],
+        ["Exposição cambial líquida","","Insumo em dólar e receita em real é uma das combinações mais perigosas do setor."],
+        ["Dívida Líquida / EBITDA no pior ano do ciclo","","O truque de análise: nunca avalie indústria pela alavancagem do ano bom."]],
+  flags:["Alavancagem confortável calculada num pico de ciclo.","Estoque de produto acabado subindo — sinal de que a venda travou.","Descasamento entre moeda da dívida e moeda da receita."],
+  dcm:"Emite em prazos médios. O ponto crítico é estruturar dívida que sobreviva ao vale do ciclo, não só ao pico — por isso covenants costumam ser mais negociados aqui."},
+
+ {n:"Imobiliário e Construção",sub:"Real Estate · o tempo é o risco",
+  mot:"Reconhecimento de receita ao longo da obra, pelo avanço físico (POC). Isso torna a DRE bem menos intuitiva do que parece.",
+  bp:"Estoque é terreno e imóvel em construção, e fica parado por anos. Recebível de longo prazo é enorme, porque o cliente paga durante e depois da obra.",
+  dre:"A receita não corresponde a dinheiro recebido nem de perto. Aqui o descolamento entre lucro e caixa é estrutural, não uma anomalia.",
+  dfc:"É a demonstração que realmente importa nesse setor. Empresa pode reportar lucro por anos enquanto queima caixa em obra.",
+  kpis:[["Vendas sobre oferta (VSO)","vendas ÷ estoque disponível","A velocidade de venda. Caindo, é o primeiro sinal de estresse."],
+        ["Estoque pronto não vendido","","O pior tipo de estoque que existe: já consumiu todo o caixa da obra e não gerou receita."],
+        ["Dívida corporativa versus financiamento à produção","","São riscos completamente diferentes. Só a primeira é dívida de verdade da empresa."],
+        ["Distratos","% de contratos cancelados","Reverte receita já reconhecida. Pode transformar um trimestre bom em ruim retroativamente."]],
+  flags:["Lucro consistente com FCO negativo por vários anos seguidos.","Landbank crescendo mais rápido que as vendas.","Concentração geográfica ou em um único produto."],
+  dcm:"CRI é a estrutura dominante, securitizando recebíveis imobiliários. Entender a diferença entre dívida corporativa e dívida de projeto é essencial aqui."}
+];
+
+const SRC=[
+ {n:"1",h:"Comece pela fonte primária: o site de RI da empresa",
+  p:["Toda companhia aberta tem um site de Relações com Investidores com todas as demonstrações auditadas. É de graça, é oficial, e é de onde os provedores pagos tiram os dados.",
+     "Procure por: Central de Resultados, Demonstrações Financeiras, ou Documentos CVM. Baixe o <b>ITR</b> (trimestral) e o <b>DFP</b> (anual, o mais completo).",
+     "Regra de ouro: se um número numa planilha de terceiro discorda do DFP, o DFP está certo."],
+  tags:["ITR = trimestral","DFP = anual","Release ≠ demonstração auditada"]},
+ {n:"2",h:"CVM e B3 — o repositório oficial de tudo",
+  p:["Todos os documentos regulatórios de companhias abertas brasileiras ficam no portal da CVM e no site da B3, organizados por empresa e por data.",
+     "Vantagem sobre o site de RI: você acha empresas que não conhece e compara emissores do mesmo setor lado a lado. Para debêntures especificamente, a <b>ANBIMA</b> e a <b>B3</b> publicam as escrituras — que é onde estão taxa, prazo, garantias e covenants de cada emissão.",
+     "Ler uma escritura de debênture inteira, ainda que devagar, ensina mais sobre DCM do que qualquer curso."],
+  tags:["cvm.gov.br","b3.com.br","anbima.com.br"]},
+ {n:"3",h:"Empresas americanas: SEC EDGAR",
+  p:["Para qualquer empresa listada nos EUA, o EDGAR é o equivalente da CVM. Os documentos que importam: <b>10-K</b> (anual), <b>10-Q</b> (trimestral) e <b>8-K</b> (eventos relevantes).",
+     "Vale muito treinar em inglês aqui, porque é o vocabulário que você vai usar em qualquer banco global — inclusive internamente no JP."],
+  tags:["sec.gov/edgar","10-K","10-Q","8-K"]},
+ {n:"4",h:"Agregadores: rápidos para triagem, nunca para conclusão",
+  p:["Sites como Status Invest, Fundamentei, Investidor10 e TradingView já entregam os números organizados em série histórica. São ótimos para comparar rápido dez empresas e escolher quais estudar.",
+     "O risco: cada um calcula EBITDA e dívida líquida com critério próprio. Use pra triagem, e confirme na demonstração antes de escrever qualquer coisa que alguém vá ler."],
+  tags:["triagem sim","fonte final não"]},
+ {n:"5",h:"Dentro do banco: os terminais",
+  p:["No ambiente profissional você vai encontrar Bloomberg, Refinitiv/LSEG, Capital IQ ou FactSet. Eles fazem o mesmo que os agregadores, com muito mais profundidade e histórico padronizado.",
+     "Se em algum momento você tiver acesso a um terminal, peça a alguém pra te mostrar como puxar a estrutura de capital e o cronograma de vencimentos de um emissor. São as duas telas que um time de DCM olha todo dia."],
+  tags:["Bloomberg","Capital IQ","Refinitiv"]},
+ {n:"6",h:"Ratings: a análise de crédito já feita, de graça",
+  p:["Moody's, S&P e Fitch publicam relatórios resumidos das empresas que avaliam, explicando exatamente por que atribuíram cada nota: quais métricas pesaram, quais riscos preocupam, o que faria a nota subir ou cair.",
+     "É o material de estudo mais subestimado que existe. Pegue duas empresas do mesmo setor com notas diferentes e leia os dois relatórios em sequência — você aprende a régua de crédito inteira em uma tarde."],
+  tags:["leitura de fim de semana"]},
+ {n:"7",h:"O método: em que ordem ler uma demonstração",
+  p:["<b>1.</b> Fluxo de caixa primeiro, não a DRE. Comece pelo dinheiro, que é mais difícil de maquiar.<br><b>2.</b> Depois o balanço, olhando estrutura de dívida e capital de giro.<br><b>3.</b> Depois a DRE, para entender de onde vem a margem.<br><b>4.</b> Por último, e mais importante, as <b>notas explicativas</b>.",
+     "As notas são onde está tudo o que importa: cronograma de vencimento da dívida, covenants, garantias, litígios, partes relacionadas. As demonstrações contam o que aconteceu; as notas contam o que pode acontecer.",
+     "Um analista que lê as notas se destaca de imediato, porque a maioria não lê."],
+  tags:["notas explicativas","o diferencial real"]},
+ {n:"8",h:"Como treinar: o exercício de uma empresa por semana",
+  p:["Escolha uma empresa por semana e faça sempre a mesma coisa: baixe o último DFP, reconstrua as três demonstrações numa planilha própria (digitando, não copiando), calcule as seis métricas da aba anterior, e escreva um parágrafo respondendo se você emprestaria dinheiro pra ela e por quê.",
+     "Digitar os números à mão parece perda de tempo e não é — é o que faz a estrutura da demonstração virar automática na sua cabeça.",
+     "Doze semanas disso e você conversa sobre crédito com naturalidade. É lento e é o caminho mais rápido que existe."],
+  tags:["1 empresa/semana","planilha própria","1 parágrafo de conclusão"]}
+];
+
+const MOD_DCM=[
+ {h:"O que é DCM, sem jargão nenhum",
+  p:["DCM significa <b>Debt Capital Markets</b>, em português Mercado de Capitais de Dívida. É a área de um banco de investimento que ajuda empresas e governos a pegar dinheiro emprestado <b>com muitos investidores ao mesmo tempo</b>, em vez de com um único banco.",
+     "Repare na diferença, porque ela é toda a razão da área existir. Se uma empresa precisa de R$50 milhões, ela vai num banco e pede um empréstimo. Se ela precisa de R$2 bilhões por 10 anos, nenhum banco sozinho quer assumir esse risco todo. Então o banco muda de papel: em vez de <b>emprestar</b> o dinheiro, ele <b>organiza</b> a operação — fatia esses R$2 bilhões em milhares de pedacinhos, cria um documento que representa cada pedaço, e vende esses pedaços para fundos, seguradoras, gestoras e investidores.",
+     "Esse pedaço é o <b>título de dívida</b>. No Brasil, o mais comum se chama <em>debênture</em>. Lá fora, <em>bond</em>."],
+  box:["A frase que resume tudo","DCM não empresta dinheiro. DCM transforma uma necessidade de dinheiro em um produto que pode ser vendido para muita gente ao mesmo tempo. O banco ganha uma comissão por organizar isso, não juros por emprestar."]},
+
+ {h:"Antes de DCM existir, existe uma decisão de corporate finance",
+  p:["Aqui é onde as duas coisas se encaixam, e é por isso que você estava certa em querer corporate finance primeiro.",
+     "Uma empresa que precisa de dinheiro tem basicamente duas portas. Pela primeira, ela <b>vende um pedaço de si mesma</b> — emite ações, e quem compra vira sócio. Pela segunda, ela <b>pega emprestado</b> — emite dívida, e quem compra vira credor. Essa escolha se chama <b>estrutura de capital</b> (<em>capital structure</em>), e é uma das três grandes decisões de corporate finance que existem.",
+     "As diferenças entre as duas portas são profundas. O sócio não tem data pra receber de volta e não tem juros garantidos, mas ganha poder de voto e fica com todo o lucro futuro se a empresa explodir de crescer. O credor tem data marcada e taxa combinada, não manda em nada, mas <b>recebe primeiro</b> se algo der errado — e os juros que ele recebe são dedutíveis do imposto da empresa.",
+     "Essa última parte é sutil e importante: como os juros entram na DRE antes da linha de imposto, cada real de juro pago reduz a base tributável. Dividendo, não. Isso significa que dívida tem um desconto fiscal embutido que equity não tem — é o argumento técnico central a favor de se endividar."],
+  list:[["A empresa decide QUANTO dinheiro precisa e por quanto tempo","Isso vem do orçamento de investimento — do CAPEX planejado, de uma aquisição, ou de uma dívida antiga que vence e precisa ser paga."],
+        ["A empresa decide se vai de dívida ou de equity","Empresa com fluxo de caixa previsível e ativo dando garantia tende a dívida. Empresa que ainda não gera caixa tende a equity, porque não conseguiria pagar juros."],
+        ["Se for dívida, decide se vai de banco ou de mercado","Banco é rápido e discreto, mas caro e limitado em prazo. Mercado é mais barato em escala e alonga prazo, mas exige transparência, rating e tempo de preparação."],
+        ["Se for mercado, chama o DCM","E é aqui que a sua área entra na história. Tudo que veio antes foi decisão do CFO e do tesoureiro da empresa."]],
+  box:["Por que isso importa pra você","Um analista de DCM que só entende do produto vende taxa. Um que entende corporate finance entende POR QUE aquela empresa precisa daquele prazo, e consegue propor estrutura em vez de só cotar. É essa a diferença entre executar e assessorar."]},
+
+ {h:"Banco versus mercado de capitais — a comparação que o cliente realmente faz",
+  p:["Toda conversa de DCM começa com o cliente comparando essas duas opções. Vale entender bem os dois lados."],
+  bullets:[["Prazo","Banco raramente vai além de 3 a 5 anos. Mercado de capitais chega a 10, 15, 20 anos. Para quem construiu uma usina que dura 30 anos, isso é decisivo."],
+           ["Custo","Em escala, o mercado costuma sair mais barato, porque o investidor final aceita retorno menor do que a margem que um banco exige. Mas há custos fixos — rating, advogado, coordenação — que só compensam acima de certo tamanho."],
+           ["Velocidade","Banco resolve em semanas. Uma emissão pública leva de dois a quatro meses. Quando há pressa, o banco ganha."],
+           ["Exposição","Emitir no mercado significa abrir informação, ter rating público, e ser comentado. Algumas empresas não querem isso."],
+           ["Diversificação de credores","Depender de dois ou três bancos é frágil. Se eles reduzem apetite ao mesmo tempo, a empresa fica sem saída. Ter centenas de investidores reduz esse risco."],
+           ["Garantias e covenants","Banco costuma exigir garantia real e cláusulas duras. Mercado costuma ser mais flexível para bons emissores."]]},
+
+ {h:"Anatomia de uma emissão — os oito passos, do primeiro café à liquidação",
+  p:["Este é o processo inteiro. Se você decorar só uma coisa deste módulo, decore esta sequência: é literalmente o produto que a área entrega."],
+  list:[["Originação","O banco identifica que a empresa vai precisar captar — porque tem dívida vencendo, porque anunciou um investimento, ou porque o time simplesmente acompanha o setor. Faz uma apresentação (<em>pitch</em>) propondo uma estrutura."],
+        ["Mandato","A empresa escolhe um ou mais bancos para coordenar. Quem lidera é o <em>bookrunner</em>. Assina-se um contrato definindo comissão e responsabilidades."],
+        ["Estruturação","Aqui se define o produto: quanto captar, em quantas séries, por quanto tempo, em qual indexador, com qual garantia, com quais covenants. É a parte mais intelectual do trabalho."],
+        ["Rating e documentação","Se houver rating, agências avaliam a empresa e atribuem nota. Em paralelo, advogados redigem a escritura de emissão e o prospecto. Auditores confirmam os números."],
+        ["Sondagem de mercado","O time conversa informalmente com investidores para descobrir a que taxa eles topariam entrar. Isso se chama <em>pre-sounding</em> ou leitura de mercado, e evita lançar a operação com preço errado."],
+        ["Roadshow","A empresa se apresenta aos investidores, presencial ou por chamada. O CFO explica a estratégia e responde perguntas duras sobre a capacidade de pagar."],
+        ["Bookbuilding","O momento decisivo. Investidores dizem quanto querem comprar e a que taxa. Monta-se um livro de ordens e define-se a taxa final — aquela que preenche o volume desejado. Se a demanda for muito maior que a oferta, a taxa cai. Se faltar demanda, a taxa sobe ou a operação encolhe."],
+        ["Liquidação","O dinheiro entra na conta da empresa e os títulos vão para os investidores. Na demonstração da empresa, é este o dia que aparece: entrada no fluxo de financiamento, dívida no passivo."]],
+  box:["Onde isso aparece no balanço","Volte na aba Efeito Dominó e rode a sequência 'Emitir R$500 mi em debêntures'. Aquele primeiro passo — entrada no fluxo de financiamento — é exatamente o passo 8 daqui. As duas abas contam a mesma história de lados diferentes."]},
+
+ {h:"Quem é quem numa emissão",
+  p:["Um monte de gente aparece nos documentos e no começo é confuso. Cada um faz uma coisa específica."],
+  bullets:[["Emissor","A empresa que está pegando dinheiro emprestado. É a devedora."],
+           ["Coordenador líder / bookrunner","O banco que organiza tudo e monta o livro de ordens. Onde DCM trabalha."],
+           ["Agente fiduciário","Representa os investidores durante toda a vida do título. Se a empresa descumprir alguma cláusula, é ele quem age em nome de todos. Existe porque seria impossível mil investidores negociarem individualmente."],
+           ["Escriturador e liquidante","Cuidam do registro de quem é dono de cada título e da mecânica de pagamento dos juros."],
+           ["Agência de rating","Atribui a nota de crédito. Não é obrigatória em toda emissão, mas amplia muito a base de investidores — muitos fundos só podem comprar papel com nota mínima."],
+           ["Assessores jurídicos","Um escritório para o emissor, outro para os coordenadores. Redigem escritura e prospecto e fazem a auditoria legal (<em>due diligence</em>)."],
+           ["Investidores","Fundos de investimento, fundos de pensão, seguradoras, tesourarias de bancos, gestoras, e pessoas físicas em alguns casos. São eles que colocam o dinheiro de verdade."]]},
+
+ {h:"Como se define a taxa — a lógica de preço, camada por camada",
+  p:["A taxa de uma emissão nunca é um número solto. Ela é uma soma de camadas, e entender essas camadas é entender o mercado inteiro.",
+     "Começa com a <b>taxa livre de risco</b>: o que o governo paga para pegar emprestado no mesmo prazo. É o piso, porque ninguém empresta para uma empresa a uma taxa menor do que emprestaria para o Tesouro.",
+     "Em cima disso vem o <b>spread de crédito</b>: o prêmio extra que o investidor exige por correr o risco daquela empresa específica não pagar. Empresa sólida paga spread pequeno; empresa arriscada paga spread grande. Esse número é a tradução direta da análise de crédito que você viu na aba de Métricas.",
+     "Depois entram ajustes menores: <b>prêmio de liquidez</b> (papel difícil de revender exige retorno maior), <b>prêmio de prazo</b> (esperar 10 anos vale mais que esperar 2), e as <b>condições de mercado do momento</b> — se há muita gente emitindo ao mesmo tempo, a taxa sobe por concorrência."],
+  box:["A fórmula mental","Taxa final = taxa do governo no mesmo prazo + spread de crédito + prêmio de liquidez + prêmio de prazo. No Brasil você vai ver isso escrito como <em>CDI + 1,80%</em> ou <em>IPCA + 6,50%</em>. O que vem antes do sinal é a base; o que vem depois é o prêmio."]},
+
+ {h:"Os documentos, e o que procurar em cada um",
+  bullets:[["Term sheet","Resumo de uma ou duas páginas com os termos principais: volume, prazo, taxa, garantias. É o que circula no começo da conversa."],
+           ["Escritura de emissão","O contrato definitivo, que rege tudo até o vencimento. Aqui está o cronograma de pagamentos, as garantias, os covenants e o que caracteriza um descumprimento. É o documento mais importante que existe numa emissão."],
+           ["Covenants","Cláusulas de proteção do credor. As mais comuns limitam alavancagem (por exemplo, dívida líquida sobre EBITDA não pode passar de 3,5x), limitam dividendo, ou proíbem vender ativos relevantes. Se a empresa descumprir, pode ter que pagar tudo antecipadamente — o chamado vencimento antecipado."],
+           ["Prospecto","O documento de venda para investidores: descreve a empresa, o setor, os riscos e o uso dos recursos. A seção de fatores de risco é leitura obrigatória para quem quer aprender."]],
+  box:["Uma dica de estudo que vale muito","Baixe uma escritura de debênture real (a B3 e a ANBIMA publicam) e leia devagar, com dicionário ao lado. É denso e vale cada minuto: nenhum curso ensina tanto sobre DCM quanto uma escritura lida de ponta a ponta."]},
+
+ {h:"Os produtos — o que se emite no Brasil e lá fora",
+  bullets:[["Debênture","O título de dívida corporativa padrão no Brasil. Prazos de 3 a 10 anos, normalmente indexado ao CDI ou ao IPCA."],
+           ["Debênture incentivada","Debênture emitida para financiar infraestrutura, com isenção de imposto de renda para a pessoa física. Como o investidor não paga imposto, aceita taxa menor — a empresa capta mais barato. É por isso que o setor de energia e saneamento vive delas."],
+           ["Nota comercial","Instrumento mais simples e rápido, para prazos curtos. Menos burocracia, menos exigências."],
+           ["CRI e CRA","Certificados de Recebíveis Imobiliários e do Agronegócio. Aqui o que se vende não é a dívida da empresa em si, e sim um fluxo de recebíveis empacotado. É o mundo da securitização."],
+           ["Letra financeira","Título emitido por bancos para captar recursos de prazo mais longo."],
+           ["Bond internacional","Emissão no mercado externo, em dólar ou euro. Traz base de investidor muito maior e prazos mais longos, mas cria exposição cambial — que normalmente é neutralizada com derivativo, e é exatamente aí que os três módulos se encontram."]]},
+
+ {h:"O que um analista de DCM faz de fato no dia a dia",
+  p:["Vale desmistificar, porque a rotina é bem mais concreta do que o nome da área sugere."],
+  bullets:[["Acompanha o mercado","Que emissões saíram ontem, a que taxa, com que demanda. Isso vira referência para precificar as próximas."],
+           ["Constrói comparáveis","Monta tabelas com emissores parecidos e suas taxas, para argumentar com o cliente onde a operação dele deveria sair."],
+           ["Faz modelo e análise de crédito","Reconstrói as demonstrações, calcula alavancagem e cobertura, projeta cenários. Exatamente o que as abas anteriores deste site ensinam."],
+           ["Prepara materiais","Pitch books, term sheets, apresentações de roadshow. Muito PowerPoint, sem romantização."],
+           ["Coordena o processo","Advogados, agências, auditores, agente fiduciário, área de compliance interna. Boa parte do trabalho é fazer muita gente entregar no prazo."],
+           ["Acompanha o bookbuilding","No dia da precificação, consolida ordens e ajuda a decidir a taxa final."]]},
+
+ {h:"Como DCM conversa com o resto do banco",
+  bullets:[["ECM","A área irmã, do lado do equity. Mesma lógica de processo, produto oposto: em vez de dívida, ações."],
+           ["M&A","Quando uma empresa compra outra, quase sempre precisa de dinheiro. O M&A estrutura a compra e o DCM financia."],
+           ["Sales & Trading","Depois que o papel é emitido, é o trading que faz ele circular no mercado secundário. Sem eles, não haveria liquidez — e sem liquidez, o investidor exigiria taxa muito maior na emissão."],
+           ["Syndicate","O time que fica na fronteira entre DCM e os investidores, lendo a demanda do mercado em tempo real e ajudando a definir a taxa final."],
+           ["Operações e Tax","Depois da liquidação, alguém precisa registrar, controlar, calcular e reportar tudo isso — inclusive os aspectos tributários. É a ponte natural entre onde você está hoje e onde quer chegar."]],
+  box:["Uma vantagem sua que talvez você não esteja enxergando","Quem vem de Operations entende o que acontece DEPOIS que a operação é fechada — a mecânica de liquidação, o registro, o tratamento tributário. A maior parte dos analistas de front office não faz ideia disso. Isso é bagagem real, não um degrau a ser superado."]},
+
+ {h:"Como estudar DCM na prática, sem gastar nada",
+  list:[["Leia uma escritura de debênture por mês","Comece por uma emissão simples de empresa grande e vá subindo a complexidade."],
+        ["Acompanhe as emissões da semana","A ANBIMA publica estatísticas do mercado de capitais. Ver quem emitiu, quanto, a que prazo e a que taxa treina intuição de preço."],
+        ["Leia relatórios de rating em pares","Duas empresas do mesmo setor com notas diferentes. Você vai ver a régua de crédito aplicada na prática."],
+        ["Refaça a análise de crédito de um emissor real","Use o método da aba anterior: DFP, planilha própria, seis métricas, um parágrafo de conclusão."],
+        ["Aprenda o vocabulário em inglês desde já","Praticamente toda a documentação internacional e boa parte da conversa interna é em inglês. Comece pelo glossário abaixo."]],
+  gloss:[["Emissor","Issuer","Quem toma o dinheiro emprestado emitindo o título."],
+         ["Coordenador líder","Lead bookrunner","Banco que organiza a emissão e monta o livro de ordens."],
+         ["Livro de ordens","Book","Registro de quanto cada investidor quer comprar e a que taxa."],
+         ["Precificação","Pricing","O momento de definir a taxa final da emissão."],
+         ["Escritura","Indenture / deed","Contrato que rege o título até o vencimento."],
+         ["Cláusula de proteção","Covenant","Limite contratual que o emissor se compromete a respeitar."],
+         ["Vencimento antecipado","Acceleration","Quando o descumprimento obriga a pagar tudo de uma vez."],
+         ["Agente fiduciário","Trustee","Representante dos investidores durante a vida do título."],
+         ["Prêmio de crédito","Credit spread","O extra sobre a taxa livre de risco, cobrado pelo risco do emissor."],
+         ["Rolagem","Refinancing","Pagar dívida velha emitindo dívida nova."]]}
+];
+
+const MOD_RF=[
+ {h:"A ideia central: você virou o banco",
+  p:["Renda fixa é o nome do mundo onde vivem os títulos de dívida — os mesmos que DCM cria. Comprar renda fixa significa uma coisa só: <b>você emprestou dinheiro para alguém e vai receber de volta com juros</b>.",
+     "É a mesma relação de um empréstimo bancário, com os papéis trocados. Quando você pega empréstimo, o banco te empresta e cobra juros. Quando você compra um título público, <b>você</b> empresta para o governo e <b>ele</b> te paga juros. Você virou o banco.",
+     "O nome 'renda fixa' engana e é importante saber disso desde o começo. Fixa não significa que o valor não muda — significa que <b>as regras de remuneração são definidas antes</b>. Se você vender o papel antes do vencimento, pode ganhar mais ou perder dinheiro, e isso surpreende muita gente."],
+  box:["A distinção que resolve metade da confusão","Renda fixa = você é CREDOR, tem data e regra combinadas, recebe antes dos sócios se algo der errado. Renda variável = você é SÓCIO, não tem data nem garantia, recebe por último, mas ganha ilimitadamente se a empresa crescer."]},
+
+ {h:"Todo título tem quatro elementos, e só quatro",
+  p:["Qualquer título de renda fixa do mundo, por mais complexo que pareça, é descrito por estas quatro coisas. Se você aprender a identificá-las, lê qualquer papel."],
+  list:[["Principal (face value ou valor de face)","Quanto foi emprestado. Debêntures brasileiras costumam ter valor de face de R$1.000 por unidade."],
+        ["Prazo até o vencimento (maturity)","Quando o principal volta. Pode ser 2 anos ou 30."],
+        ["Remuneração (cupom / coupon)","Os juros e a frequência com que são pagos. Muitos papéis pagam juros semestralmente e devolvem o principal no fim."],
+        ["Emissor e seu risco (issuer / credit risk)","Quem deve. Governo, banco ou empresa — e o quanto é provável que pague."]]},
+
+ {h:"Prefixado, pós-fixado e híbrido — e por que a escolha importa tanto",
+  p:["Essa é a classificação que mais aparece no dia a dia brasileiro."],
+  bullets:[["Prefixado","A taxa é definida no dia da compra e não muda. Exemplo: 12% ao ano, ponto final. Você sabe exatamente quanto vai receber. Ganha se os juros da economia caírem depois; perde valor relativo se subirem."],
+           ["Pós-fixado","A taxa acompanha um indicador que muda ao longo do tempo — normalmente o CDI, que anda colado na Selic. Escrito como <em>CDI + 1,5%</em> ou <em>110% do CDI</em>. Se a Selic sobe, seu rendimento sobe junto. É o mais previsível em termos de preço e o mais imprevisível em termos de valor final."],
+           ["Híbrido / indexado à inflação","Combina uma taxa fixa com a inflação: <em>IPCA + 6%</em>. Protege o poder de compra, porque garante ganho real acima da inflação, seja qual for ela. É o formato preferido para prazos longos e para infraestrutura, cujas tarifas também são corrigidas pela inflação."]],
+  box:["O raciocínio por trás da escolha","O emissor quer casar o indexador da dívida com o comportamento da própria receita. Uma elétrica cuja tarifa é corrigida pelo IPCA prefere dívida em IPCA — se a inflação sobe, receita e dívida sobem juntas. Descasar isso é uma das formas mais comuns de uma empresa boa entrar em apuros."]},
+
+ {h:"De onde vem a taxa: as camadas do prêmio",
+  p:["Todo rendimento de renda fixa é uma soma de riscos aceitos. Você é pago por cada risco que corre.",
+     "A base é a <b>taxa livre de risco</b> — o que o governo do país paga. É considerada o piso porque o governo é o devedor mais seguro em moeda local.",
+     "Em cima vêm os prêmios: <b>risco de crédito</b> (a chance de o emissor não pagar), <b>risco de prazo</b> (quanto mais tempo esperando, mais coisa pode dar errado), <b>risco de liquidez</b> (quanto mais difícil revender, maior o retorno exigido) e, em papéis internacionais, <b>risco cambial</b>.",
+     "Isso leva a uma regra que vale sempre: <b>taxa alta não é sorte, é pagamento por risco</b>. Se um papel oferece muito mais que os outros, o trabalho não é comemorar — é descobrir qual risco está embutido ali."]},
+
+ {h:"A parte mais contraintuitiva de todas: preço e taxa andam ao contrário",
+  p:["Este é o conceito que separa quem entende renda fixa de quem só ouviu falar. Leia devagar, porque parece errado na primeira leitura e depois nunca mais sai da cabeça.",
+     "Imagine que você comprou um título prefixado que paga 10% ao ano. No mês seguinte, a Selic sobe e os títulos novos passam a pagar 14%. Quem vai querer comprar o seu de 10% pagando o valor cheio, se pode comprar um de 14% do lado? Ninguém. Para o seu papel voltar a ser atrativo, ele precisa ser vendido <b>com desconto</b> — o preço cai até que o retorno de quem comprar hoje se iguale a 14%.",
+     "E o contrário também vale. Se a Selic cair para 7%, o seu papel de 10% virou uma joia, e quem quiser comprá-lo vai ter que pagar um <b>prêmio</b>. O preço sobe.",
+     "É por isso que existe a frase: <b>quando os juros sobem, os títulos caem de preço; quando os juros caem, os títulos sobem</b>. É uma gangorra, e ela move trilhões de reais todos os dias."],
+  box:["O detalhe que tranquiliza","Se você levar o título até o vencimento, nada disso importa: você recebe exatamente o combinado. A oscilação de preço só vira ganho ou perda real se você vender antes. Por isso a mesma notícia é irrelevante para um investidor e dramática para outro — depende do prazo de cada um."]},
+
+ {h:"Marcação a mercado e duration",
+  p:["<b>Marcação a mercado</b> (<em>mark to market</em>) é o nome do processo de reavaliar todos os dias por quanto o título seria vendido hoje. É o que faz o extrato oscilar mesmo em investimento 'seguro'. Não é erro nem taxa escondida — é a gangorra da seção anterior sendo registrada diariamente.",
+     "<b>Duration</b> é a medida de quanto um título é sensível a essa gangorra. Simplificando bastante: quanto mais longo o prazo e quanto menores os pagamentos ao longo do caminho, maior a duration — e mais o preço balança quando os juros mudam.",
+     "Na prática: um título de 2 anos praticamente não se mexe quando a Selic varia. Um de 20 anos pode oscilar de forma violenta. Mesmo emissor, mesmo risco de crédito, comportamentos completamente diferentes. Por isso o prazo é uma decisão tão central — tanto para quem investe quanto para quem emite."]},
+
+ {h:"A curva de juros — o mapa do mercado inteiro",
+  p:["Se você pegar as taxas dos títulos do governo de todos os prazos e colocar num gráfico, do mais curto ao mais longo, forma-se uma linha: a <b>curva de juros</b> (<em>yield curve</em>). É provavelmente o gráfico mais olhado do mercado financeiro.",
+     "O formato normal é ascendente: prazo maior, taxa maior, porque esperar mais tempo exige mais prêmio. Quando a curva fica plana ou <b>invertida</b> — juro curto maior que o longo — normalmente significa que o mercado espera queda de juros à frente, o que costuma acompanhar expectativa de desaceleração econômica.",
+     "Para DCM, a curva é ferramenta de trabalho diária: ela define o piso de preço de qualquer emissão em cada prazo. Escolher emitir em 5 ou em 10 anos é, em parte, ler onde a curva está mais favorável naquele momento."]},
+
+ {h:"Primário e secundário, e por que os dois importam",
+  p:["<b>Mercado primário</b> é quando o título nasce: a empresa emite, os investidores compram, e o dinheiro vai para a empresa. É onde DCM atua.",
+     "<b>Mercado secundário</b> é a revenda entre investidores depois disso. Aqui a empresa não recebe mais nada — o dinheiro circula entre terceiros. É onde atuam as mesas de trading.",
+     "Parece que o secundário não interessa ao emissor, mas interessa muito: se o papel de uma empresa é fácil de revender, o investidor aceita taxa menor na emissão seguinte, porque sabe que não vai ficar preso. Liquidez no secundário barateia o primário. Os dois mercados se alimentam."]},
+
+ {h:"Risco de crédito de verdade: rating, default e recuperação",
+  p:["O risco central da renda fixa é simples de enunciar: <b>e se o devedor não pagar?</b>",
+     "<b>Rating</b> é a nota que agências dão para essa probabilidade. Numa escala simplificada, notas de AAA até BBB− são consideradas grau de investimento (<em>investment grade</em>) e de BB+ para baixo são grau especulativo, o chamado <em>high yield</em>. Muitos fundos têm regra estatutária proibindo comprar abaixo de certa nota — por isso um rebaixamento pode forçar venda em massa de um papel.",
+     "<b>Default</b> é o descumprimento: não pagou juros, não pagou principal, ou quebrou um covenant. Não significa necessariamente perda total.",
+     "<b>Recuperação</b> (<em>recovery rate</em>) é quanto o credor consegue reaver depois. Depende da posição na fila: dívida com garantia real recebe antes de dívida sem garantia, que recebe antes dos acionistas. Essa fila se chama <b>senioridade</b>, e é uma das coisas mais importantes que a escritura define."]},
+
+ {h:"O mapa dos produtos",
+  bullets:[["Tesouro Direto","Títulos do governo brasileiro: Selic (pós), Prefixado, e IPCA+. São a referência de taxa livre de risco em reais e o melhor lugar para praticar os conceitos, porque os preços são públicos e atualizados diariamente."],
+           ["CDB, LCI, LCA","Emitidos por bancos. LCI e LCA têm isenção de imposto de renda para pessoa física, o que permite ao banco pagar taxa nominal menor."],
+           ["Debêntures","Dívida corporativa. É o produto que DCM cria — o elo direto entre este módulo e o anterior."],
+           ["CRI, CRA e FIDC","Securitização: o que se compra é um fluxo de recebíveis empacotado, não a dívida direta de uma empresa. Estrutura mais complexa, análise diferente."],
+           ["Treasuries","Títulos do governo americano. São a referência global de taxa livre de risco — quando eles se mexem, todo o preço de crédito do mundo se ajusta, inclusive no Brasil."],
+           ["Investment grade e high yield","A grande divisão do mercado corporativo internacional, definida pelo rating. São dois universos com investidores, taxas e lógicas de análise distintas."]]},
+
+ {h:"Como estudar renda fixa na prática",
+  list:[["Compre um valor simbólico no Tesouro Direto","Um de cada tipo, valores pequenos. Ver o próprio extrato oscilar ensina marcação a mercado de um jeito que nenhum texto ensina."],
+        ["Acompanhe a Selic e a curva de juros semanalmente","Depois de alguns meses você começa a antecipar o efeito das decisões do Copom nos preços."],
+        ["Pegue uma debênture real e destrinche os quatro elementos","Principal, prazo, cupom, emissor. Depois procure o rating e tente explicar o spread."],
+        ["Compare dois papéis do mesmo prazo e emissores diferentes","A diferença de taxa entre eles É o spread de crédito. Ver isso concretamente vale mais que dez definições."]],
+  gloss:[["Valor de face","Face value / par","O valor do principal do título."],
+         ["Cupom","Coupon","Os juros periódicos pagos pelo título."],
+         ["Taxa de retorno","Yield","O retorno efetivo considerando o preço pago hoje."],
+         ["Prazo até o vencimento","Maturity","Quanto tempo falta para o principal voltar."],
+         ["Sensibilidade a juros","Duration","O quanto o preço oscila quando a taxa muda."],
+         ["Curva de juros","Yield curve","As taxas de cada prazo, desenhadas em conjunto."],
+         ["Marcação a mercado","Mark to market","Reavaliar o título pelo preço de hoje."],
+         ["Prêmio de crédito","Spread","O extra sobre a taxa livre de risco."],
+         ["Grau de investimento","Investment grade","Rating considerado de baixo risco."],
+         ["Alto rendimento","High yield","Rating especulativo, taxa e risco maiores."],
+         ["Inadimplência","Default","Descumprimento do combinado."],
+         ["Senioridade","Seniority","A ordem da fila de recebimento."]]}
+];
+
+const MOD_DER=[
+ {h:"A ideia central, e ela é bem mais simples do que a fama",
+  p:["Um <b>derivativo</b> é um contrato cujo valor <b>deriva</b> de outra coisa. Essa outra coisa se chama <b>ativo subjacente</b> (<em>underlying</em>): pode ser o dólar, a taxa de juros, o preço da soja, uma ação, um índice.",
+     "Você não compra a coisa. Você compra um contrato que se comporta de acordo com o preço dela.",
+     "O exemplo mais antigo do mundo é agrícola e explica tudo. Um produtor de soja vai colher em seis meses e teme que o preço caia até lá. Um comprador teme o contrário, que o preço suba. Os dois fecham hoje um contrato: daqui a seis meses, tanto de soja a tanto por saca, aconteça o que acontecer. Ambos abriram mão de ganhar com uma variação favorável em troca de não perder com uma desfavorável. Nenhum dos dois apostou — os dois compraram <b>previsibilidade</b>.",
+     "Isso é derivativo. Todo o resto é variação de forma."],
+  box:["A frase pra guardar","Derivativo, na maior parte dos casos, não é instrumento de aposta — é instrumento de transferência de risco. Alguém que não quer um risco entrega ele a alguém que aceita carregá-lo, por um preço."]},
+
+ {h:"Por que empresa usa derivativo — a conexão com corporate finance",
+  p:["Uma empresa não existe para prever câmbio ou juros. Ela existe para vender energia, roupa ou software. Toda variação imprevisível de câmbio, juros ou commodity que atravessa o resultado dela é ruído que atrapalha planejar, prometer resultado e pagar dívida.",
+     "<b>Hedge</b> é o nome de usar derivativo para eliminar esse ruído. E existe uma ligação direta com dívida: um credor empresta com muito mais tranquilidade para uma empresa que travou suas variáveis. Aliás, muitos contratos de dívida <b>exigem</b> hedge como cláusula obrigatória.",
+     "É por isso que os três módulos deste site são um só assunto. Corporate finance decide captar. DCM estrutura e vende a dívida. Derivativo ajusta o formato dessa dívida ao formato da receita da empresa."]},
+
+ {h:"Os quatro tipos, um por um",
+  list:[["Termo (forward)","Contrato direto entre duas partes: compro tanto, a tanto, em tal data. Feito sob medida, negociado fora de bolsa. Flexível, mas com risco de a outra parte não honrar."],
+        ["Futuro (future)","O mesmo que o termo, porém padronizado e negociado em bolsa. A bolsa entra no meio como garantidora, exigindo depósito de margem diário. Perde-se flexibilidade e ganha-se segurança e liquidez."],
+        ["Swap","Troca de fluxos financeiros. É o mais usado por empresas e o mais ligado a DCM. Exemplo: eu pago a você uma taxa fixa, você me paga o CDI, e trocamos essas diferenças periodicamente. Ninguém troca o principal — só o resultado da diferença."],
+        ["Opção (option)","Dá o <b>direito, mas não a obrigação</b>, de comprar ou vender a um preço combinado. Quem compra a opção paga um valor por esse direito, chamado prêmio. Se não interessar exercer, simplesmente não exerce e perde só o prêmio. É seguro, no sentido literal: você paga a apólice e usa se precisar."]]},
+
+ {h:"Exemplo concreto 1 — o swap que arruma o indexador da dívida",
+  p:["Este é o caso que mais aparece na fronteira entre DCM e derivativos, e vale seguir passo a passo.",
+     "Uma empresa de saneamento tem tarifa corrigida pelo IPCA. Ela precisa de R$1 bilhão. No momento da emissão, o apetite dos investidores está em CDI, não em IPCA — se ela insistir em IPCA, paga caro ou não coloca o volume.",
+     "Solução: ela emite a debênture em CDI, que é o que o mercado quer comprar, e em seguida contrata um swap com um banco em que <b>paga IPCA e recebe CDI</b>. O CDI que ela recebe do banco cobre exatamente o CDI que ela paga aos debenturistas. No fim, a exposição efetiva dela virou IPCA — casada com a tarifa.",
+     "Repare no que aconteceu: o investidor recebeu o produto que queria, a empresa ficou com o risco que queria, e o banco ficou no meio ganhando pela intermediação. Ninguém apostou em nada. Isso é engenharia financeira no sentido bom da expressão."]},
+
+ {h:"Exemplo concreto 2 — hedge cambial de uma emissão no exterior",
+  p:["Uma exportadora brasileira emite um bond de US$500 milhões em Nova York, porque lá consegue prazo mais longo e taxa melhor. Mas agora ela deve em dólar. Se o dólar subir 30%, a dívida dela em reais cresce 30% sem que ela tenha feito nada de errado.",
+     "Se a receita dela for majoritariamente em dólar, por ser exportadora, existe um hedge natural — receita e dívida se movem juntas, e talvez nada precise ser feito.",
+     "Se a receita for em reais, ela precisa de hedge financeiro: contrata um swap de moeda que a transforma efetivamente numa devedora em reais. Custa dinheiro, e é um custo que ela aceita para não ficar refém do câmbio.",
+     "Aqui está a lição de análise: quando você olhar a dívida de uma empresa, nunca pare no valor. Pergunte em qual moeda está, em qual indexador, e se há hedge. Duas empresas com a mesma dívida no balanço podem ter riscos completamente diferentes."]},
+
+ {h:"Opções em linguagem simples",
+  p:["<b>Call</b> é o direito de comprar a um preço combinado. <b>Put</b> é o direito de vender a um preço combinado. O preço combinado se chama <b>strike</b>. O valor pago pelo direito se chama <b>prêmio</b>.",
+     "Pensa numa produtora de milho que quer garantir um preço mínimo de venda, mas sem abrir mão de ganhar caso o preço suba. Ela compra uma <b>put</b>: se o preço despencar, ela exerce e vende pelo strike; se subir, ela deixa a opção vencer e vende caro no mercado, tendo perdido apenas o prêmio.",
+     "É exatamente a lógica de um seguro de carro. Você paga a apólice todo ano. Se nada acontecer, perdeu o valor da apólice e ficou feliz por isso. Se acontecer, o seguro cobre. Ninguém chama seguro de carro de aposta.",
+     "A diferença estrutural em relação a futuro e swap: quem compra opção tem <b>perda máxima limitada ao prêmio</b>. Quem <b>vende</b> opção recebe o prêmio e assume perda potencialmente ilimitada. Vender opção descoberta é onde muita gente se machuca."]},
+
+ {h:"Nocional versus exposição real — por que os números parecem absurdos",
+  p:["Você vai ver manchetes dizendo que o mercado de derivativos movimenta centenas de trilhões, e vai parecer surreal. A explicação é técnica e tranquilizadora.",
+     "O <b>valor nocional</b> é o valor de referência do contrato — o R$1 bilhão do exemplo do swap. Mas nesse swap ninguém entrega R$1 bilhão a ninguém. As partes trocam apenas a <b>diferença</b> entre as duas taxas, periodicamente. Se num semestre a diferença dá R$8 milhões, é isso que muda de mão.",
+     "Então o nocional mede o tamanho da referência, não do dinheiro em risco. Confundir os dois é o erro mais comum de quem está começando — e de boa parte do noticiário."]},
+
+ {h:"Onde derivativo aparece nas demonstrações financeiras",
+  p:["Isso conecta direto com as primeiras abas deste site.",
+     "Derivativos entram no balanço como ativo ou passivo, avaliados a valor justo, ou seja, remarcados a cada fechamento. Um swap que está favorável hoje é um ativo; desfavorável, um passivo. E esse valor muda todo trimestre.",
+     "O efeito no resultado depende de a empresa aplicar ou não a <b>contabilidade de hedge</b> (<em>hedge accounting</em>). Sem ela, a variação do derivativo bate direto na DRE e cria volatilidade artificial no lucro. Com ela, e cumpridos requisitos técnicos rigorosos, o ganho ou perda do derivativo é reconhecido no mesmo momento do item protegido — o resultado fica bem mais estável e mais representativo do que de fato acontece na operação.",
+     "E o lugar onde tudo isso é explicado é a <b>nota explicativa de instrumentos financeiros</b>. É lá que estão os nocionais, os vencimentos, as contrapartes e as análises de sensibilidade. Se você quer se destacar lendo demonstração, essa nota é uma das mais valiosas e das menos lidas."]},
+
+ {h:"Os riscos, ditos com clareza",
+  bullets:[["Risco de contraparte","A outra parte pode não honrar. É por isso que existe bolsa com câmara de compensação, e por isso operações de balcão exigem análise de crédito da contraparte."],
+           ["Chamada de margem","Em contratos padronizados, se a posição vira contra você, a bolsa exige depósito adicional imediato. Empresa sem caixa disponível pode ser obrigada a encerrar posição no pior momento."],
+           ["Alavancagem","Com pouco dinheiro se controla exposição muito grande. Isso é eficiência quando se está protegendo um risco existente, e é como pequenas variações viram perdas enormes quando não se está."],
+           ["Descaracterização do hedge","O ponto mais importante de todos. Hedge protege um risco que a empresa <b>já tem</b>. No momento em que a posição fica maior do que a exposição real, deixou de ser proteção e virou posição direcional. Vários casos famosos de empresas brasileiras que perderam bilhões em derivativos cambiais são exatamente isso: o hedge cresceu além do necessário e virou aposta."]],
+  box:["A pergunta de análise que resume o módulo","Ao olhar a posição de derivativos de uma empresa, pergunte: existe um risco real de tamanho equivalente do outro lado? Se sim, é proteção. Se a posição é maior que a exposição, é aposta — e aposta feita por quem não é banco costuma terminar mal."]},
+
+ {h:"Como estudar derivativos sem se perder",
+  list:[["Comece pelo propósito, nunca pela fórmula","Para cada instrumento, pergunte primeiro: que risco isso elimina, e de quem para quem? A matemática faz muito mais sentido depois dessa resposta."],
+        ["Domine o swap antes de qualquer outra coisa","É o mais usado por empresas e o mais conectado com DCM. Termo, futuro e opção ficam fáceis depois."],
+        ["Leia a nota de instrumentos financeiros de três empresas de setores diferentes","Uma exportadora, uma elétrica, uma varejista. Você vai ver três lógicas de hedge completamente distintas — e vai entender por quê."],
+        ["Estude um caso real de perda com derivativo","Há casos brasileiros bastante documentados de empresas que perderam muito em derivativos cambiais. Entender o mecanismo exato dessas perdas ensina mais do que qualquer manual."],
+        ["Depois, e só depois, vá para precificação","Modelos de apreçamento fazem sentido quando a intuição já está formada. Antes disso viram decoreba."]],
+  gloss:[["Ativo subjacente","Underlying","A coisa da qual o derivativo deriva seu valor."],
+         ["Proteção","Hedge","Uso do derivativo para neutralizar um risco existente."],
+         ["Contrato a termo","Forward","Acordo sob medida, fora de bolsa, para data futura."],
+         ["Contrato futuro","Future","O mesmo, padronizado e negociado em bolsa."],
+         ["Troca de fluxos","Swap","Troca de dois fluxos financeiros ao longo do tempo."],
+         ["Opção de compra","Call","Direito de comprar a um preço combinado."],
+         ["Opção de venda","Put","Direito de vender a um preço combinado."],
+         ["Preço de exercício","Strike","O preço combinado na opção."],
+         ["Prêmio","Premium","O valor pago por quem compra a opção."],
+         ["Valor de referência","Notional","O valor base do contrato, que não muda de mãos."],
+         ["Chamada de margem","Margin call","Exigência de depósito adicional quando a posição vira contra."],
+         ["Mercado de balcão","OTC — over the counter","Negociação direta entre as partes, fora de bolsa."],
+         ["Contabilidade de hedge","Hedge accounting","Regra que casa o resultado do derivativo com o do item protegido."]]}
+];
+
+let co="aurora", pick={bp:null,dre:null,dfc:null};
+const fmt=n=>(n<0?"(":"")+Math.abs(n).toLocaleString("pt-BR")+(n<0?")":"");
+const dcls={ativo:"d-ativo",passivo:"d-passivo",pl:"d-pl"};
+
+function build(id,rows,src,key){
+  const el=document.getElementById(id),d=CO[co][src];
+  el.innerHTML=rows.map((r,i)=>{
+    if(r.g)return `<div class="stmt-group">${r.g}</div>`;
+    const v=d[r.k];
+    return `<button class="line ${r.t?'total':''}" data-i="${i}">
+      <span class="dot ${dcls[r.c]||'d-none'}"></span>
+      <span class="nm">${r.pt}</span>
+      <span class="val">${v===undefined?'':fmt(v)}</span></button>`;
+  }).join("");
+  el.querySelectorAll(".line").forEach(b=>b.onclick=()=>show(key,rows,+b.dataset.i));
+  if(pick[key]!==null)show(key,rows,pick[key],true);
+}
+function show(key,rows,i,quiet){
+  pick[key]=i;
+  const r=rows[i],d=document.getElementById("d-"+key);
+  document.querySelectorAll(`#s-${key} .line`).forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+  d.innerHTML=`<p class="d-pt">${r.pt}</p><p class="d-en">${r.en}</p>
+    <div class="d-block"><h4>O que é</h4><p>${r.oq}</p></div>
+    <div class="d-block"><h4>Como colar na cabeça</h4><div class="cola"><p>${r.cola}</p></div></div>
+    <div class="d-block"><h4>Onde se conecta</h4><ul class="conex">${r.cx.map(c=>`<li><span class="arrow">→</span><span>${c}</span></li>`).join("")}</ul></div>`;
+  if(!quiet&&window.innerWidth<900)d.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function beam(){
+  const b=CO[co].bp;
+  document.getElementById("lbl-ativo").textContent="R$ "+fmt(b.ativo)+" mi";
+  document.getElementById("lbl-ppl").textContent="R$ "+fmt(b.passivo+b.pl)+" mi";
+  const p=document.getElementById("seg-passivo"),e=document.getElementById("seg-pl");
+  p.style.flex=b.passivo;e.style.flex=b.pl;
+  p.textContent="DEVE · "+fmt(b.passivo);e.textContent="DOS DONOS · "+fmt(b.pl);
+  document.getElementById("co-note").textContent=CO[co].nota;
+  document.getElementById("met-note").textContent=CO[co].metnota;
+}
+function metrics(){
+  const b=CO[co].bp,r=CO[co].dre,f=CO[co].dfc;
+  const dt=b.ecp+b.dlp, dl=dt-b.caixa;
+  const cob=r.ebit/Math.abs(r.fin);
+  const m=[
+   {n:"Dívida Líquida / EBITDA",f:"(dívida total − caixa) ÷ EBITDA",v:(dl/r.ebitda).toFixed(2)+"x",
+    d:"A métrica número um de qualquer emissão: quantos anos de geração operacional zerariam a dívida. Valor negativo significa caixa líquido — a empresa tem mais dinheiro do que dívida."},
+   {n:"Cobertura de Juros",f:"EBIT ÷ despesa financeira",v:cob.toFixed(2)+"x",
+    d:"Quantas vezes a operação paga os juros do ano. Abaixo de 1,5x o espaço pra erro some. Negativo significa que a operação nem cobre os próprios juros."},
+   {n:"Liquidez Corrente",f:"ativo circulante ÷ passivo circulante",v:(b.ac/b.pc).toFixed(2)+"x",
+    d:"Teste de fôlego de curto prazo. Abaixo de 1, o que vence em 12 meses supera o que vira dinheiro em 12 meses — vai precisar rolar dívida."},
+   {n:"Margem EBITDA",f:"EBITDA ÷ receita líquida",v:((r.ebitda/r.rec)*100).toFixed(1)+"%",
+    d:"Quanto de cada real vendido sobra da operação. Margem alta e estável sustenta mais dívida; margem fina exige dívida baixa."},
+   {n:"Fluxo de Caixa Livre",f:"FCO − CAPEX",v:"R$ "+fmt(f.fco+f.capex)+" mi",
+    d:"O que sobra depois de operar e investir pra se manter de pé. É daqui que sai, de verdade, o pagamento de dívida e dividendo."},
+   {n:"Alavancagem Contábil",f:"passivo total ÷ patrimônio líquido",v:(b.passivo/b.pl).toFixed(2)+"x",
+    d:"Quanto de capital de terceiros existe pra cada real dos sócios. Mede o tamanho do colchão antes de o credor sentir."}
+  ];
+  document.getElementById("metrics").innerHTML=m.map(x=>
+   `<div class="metric"><div class="mn">${x.n}</div><div class="mf">${x.f}</div><div class="mv">${x.v}</div><p class="md">${x.d}</p></div>`).join("");
+}
+function domino(i){
+  document.querySelectorAll("#dom-picks .dom-btn").forEach((b,j)=>b.classList.toggle("on",i===j));
+  document.getElementById("dom-steps").innerHTML=DOM[i].s.map((s,n)=>
+   `<li class="step" style="animation-delay:${n*.1}s"><span class="step-n">${n+1}</span>
+    <div><div class="step-where">${s.w}</div>
+    <div class="step-what">${s.a}<span class="tag t-${s.g}">${s.g==="up"?"sobe":s.g==="down"?"cai":"neutro"}</span></div>
+    <p class="step-why">${s.y}</p></div></li>`).join("");
+}
+function setor(i){
+  document.querySelectorAll("#sec-picks .sec-btn").forEach((b,j)=>b.classList.toggle("on",i===j));
+  const s=SEC[i];
+  document.getElementById("sec-body").innerHTML=`
+   <h3>${s.n}</h3><p class="sub">${s.sub}</p>
+   <div class="card"><h4>O que move a receita</h4><p>${s.mot}</p></div>
+   <div class="sec-grid">
+     <div class="card"><h4>No Balanço, olhe</h4><p>${s.bp}</p></div>
+     <div class="card"><h4>Na DRE, olhe</h4><p>${s.dre}</p></div>
+     <div class="card"><h4>No Fluxo de Caixa, olhe</h4><p>${s.dfc}</p></div>
+     <div class="card"><h4>Sinais de alerta</h4>${s.flags.map(f=>`<div class="flag">${f}</div>`).join("")}</div>
+   </div>
+   <div class="sec-grid">
+     <div class="card"><h4>Indicadores-chave do setor</h4><ul class="kpi">${s.kpis.map(k=>
+       `<li><b>${k[0]}</b>${k[1]?`<code>${k[1]}</code>`:""}<span>${k[2]}</span></li>`).join("")}</ul></div>
+     <div class="card"><h4>Como esse setor capta — o ângulo de DCM</h4><p>${s.dcm}</p></div>
+   </div>`;
+}
+function modulo(id,data,slug){
+  const nav=`<div class="mod-nav">${data.map((s,i)=>
+    `<button onclick="document.getElementById('${slug}-${i}').scrollIntoView()">${i+1}. ${s.h.split(/[—:,]/)[0].trim()}</button>`).join("")}</div>`;
+  const body=data.map((s,i)=>{
+    let h=`<section class="mod-sec" id="${slug}-${i}"><p class="mod-num">${String(i+1).padStart(2,"0")}</p><h3>${s.h}</h3>`;
+    if(s.p)h+=s.p.map(x=>`<p>${x}</p>`).join("");
+    if(s.list)h+=`<ol class="numlist">${s.list.map(l=>`<li><b>${l[0]}</b>${l[1]}</li>`).join("")}</ol>`;
+    if(s.bullets)h+=`<ul class="bullets">${s.bullets.map(l=>`<li><span><b>${l[0]}.</b> ${l[1]}</span></li>`).join("")}</ul>`;
+    if(s.box)h+=`<div class="keybox"><div class="kb-h">${s.box[0]}</div><p>${s.box[1]}</p></div>`;
+    if(s.gloss)h+=`<div class="gloss">${s.gloss.map(g=>
+      `<div class="gloss-row"><div class="gloss-t">${g[0]}<span class="gloss-en">${g[1]}</span></div><div class="gloss-d">${g[2]}</div></div>`).join("")}</div>`;
+    return h+`</section>`;
+  }).join("");
+  document.getElementById(id).innerHTML=nav+body;
+}
+/* ============ LABORATÓRIOS ============ */
+const RATINGS={AAA:60,AA:95,A:155,BBB:250,BB:450,B:780};
+const LS={dcm:{vol:500,prazo:7,idx:"CDI",rat:"BBB",dem:2.0,amort:"bullet",cov:3.5},
+          rf:{cup:11,prazo:5,yld:11,freq:1}};
+const n2=x=>x.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const n0=x=>Math.round(x).toLocaleString("pt-BR");
+
+/* ---- VALUATION ---- */
+function valuation(){
+  const b=CO[co].bp,r=CO[co].dre,f=CO[co].dfc;
+  const fcl=f.fco+f.capex, dl=(b.ecp+b.dlp)-b.caixa;
+  const V=window._V||(window._V={g:6,wacc:13,gp:3.5,anos:5,mult:7});
+  const g=V.g/100,w=V.wacc/100,gp=V.gp/100;
+  let rows="",pvsum=0,fc=fcl;
+  for(let t=1;t<=V.anos;t++){fc=fc*(1+g);const pv=fc/Math.pow(1+w,t);pvsum+=pv;
+    rows+=`<tr><td>Ano ${t}</td><td>${n0(fc)}</td><td>${n2(1/Math.pow(1+w,t))}</td><td>${n0(pv)}</td></tr>`;}
+  const tv=w>gp?(fc*(1+gp))/(w-gp):0, pvtv=tv/Math.pow(1+w,V.anos);
+  const ev=pvsum+pvtv, eq=ev-dl;
+  const evMult=r.ebitda*V.mult, eqMult=evMult-dl;
+  const viavel=fcl>0&&w>gp;
+  document.getElementById("val-body").innerHTML=`
+  <div class="mod-nav">
+    <button onclick="document.getElementById('v-0').scrollIntoView()">1. A ideia</button>
+    <button onclick="document.getElementById('v-1').scrollIntoView()">2. EV vs Equity</button>
+    <button onclick="document.getElementById('v-2').scrollIntoView()">3. DCF</button>
+    <button onclick="document.getElementById('v-3').scrollIntoView()">4. Múltiplos</button>
+    <button onclick="document.getElementById('v-4').scrollIntoView()">5. Qual usar quando</button>
+    <button onclick="document.getElementById('v-5').scrollIntoView()">6. Ligação com DCM</button>
+  </div>
+
+  <section class="mod-sec" id="v-0"><p class="mod-num">01</p><h3>A ideia central: valor é fluxo futuro trazido para hoje</h3>
+   <p>Uma empresa vale o dinheiro que ela vai colocar no bolso do dono ao longo do tempo. Só isso. Todo método de valuation é uma maneira diferente de estimar esse número quando ele é desconhecido.</p>
+   <p>Existe uma noção que sustenta tudo: <b>R$100 hoje valem mais que R$100 daqui a um ano</b>, porque hoje você poderia aplicá-los e ter mais no fim do ano. Trazer um valor futuro para hoje se chama <b>trazer a valor presente</b>, e a taxa usada nessa conta é a <b>taxa de desconto</b>.</p>
+   <p>Quanto mais arriscado o fluxo, maior a taxa de desconto, e menor o valor hoje. É por isso que risco e valor são inversamente proporcionais — e é por isso que valuation e análise de crédito são primos.</p>
+   <div class="keybox"><div class="kb-h">A conexão com a aba de Fluxo de Caixa</div><p>O ponto de partida do valuation é o <b>fluxo de caixa livre</b>: FCO menos CAPEX. Para ${CO[co].nome}, isso dá <b>R$ ${n0(fcl)} mi</b>. Esse número já estava na aba de Métricas — aqui ele vira a base de tudo.</p></div>
+  </section>
+
+  <section class="mod-sec" id="v-1"><p class="mod-num">02</p><h3>Valor da firma e valor do acionista — a ponte</h3>
+   <p>Existem dois "valores" de uma empresa e confundi-los é o erro número um de quem está começando.</p>
+   <p><b>Enterprise Value (EV)</b>, ou valor da firma, é quanto vale a operação inteira, independentemente de quem financiou. É o valor que pertence a credores e sócios juntos.</p>
+   <p><b>Equity Value</b> é o que sobra para os sócios depois de pagar os credores. A ponte entre os dois é simples: <em>Equity Value = EV − dívida líquida</em>.</p>
+   <p>Faz sentido intuitivo. Se você compra uma padaria que vale R$1 milhão mas tem R$300 mil de dívida, você paga R$700 mil pelos donos e herda a dívida. A padaria continua valendo 1 milhão; o que muda é quanto cabe a cada um.</p>
+   <div class="outs">
+     <div class="out"><div class="ol">Dívida bruta</div><div class="ov">${n0(b.ecp+b.dlp)}</div><div class="oh">curto + longo prazo</div></div>
+     <div class="out"><div class="ol">Caixa</div><div class="ov">${n0(b.caixa)}</div><div class="oh">abatido da dívida</div></div>
+     <div class="out ${dl<0?'good':''}"><div class="ol">Dívida líquida</div><div class="ov">${n0(dl)}</div><div class="oh">${dl<0?"negativa: tem mais caixa que dívida":"a ponte entre EV e equity"}</div></div>
+     <div class="out"><div class="ol">EBITDA</div><div class="ov">${n0(r.ebitda)}</div><div class="oh">base dos múltiplos</div></div>
+   </div>
+   <p class="mini">Regra prática: múltiplos que começam com EV (EV/EBITDA, EV/Receita) casam com métricas antes dos juros. Múltiplos de equity (P/L, P/VP) casam com métricas depois dos juros. Nunca misture os dois lados.</p>
+  </section>
+
+  <section class="mod-sec" id="v-2"><p class="mod-num">03</p><h3>Fluxo de Caixa Descontado (DCF)</h3>
+   <p>O método mais completo e o mais honesto sobre suas próprias premissas. Você projeta o fluxo de caixa livre por alguns anos, calcula um valor para tudo que vem depois disso (a perpetuidade), e traz tudo para hoje pela taxa de desconto.</p>
+   <div class="lab">
+     <p class="lab-h">Monte o DCF de ${CO[co].nome}</p>
+     <p class="lab-s">Fluxo de caixa livre atual: R$ ${n0(fcl)} mi. Mexa nas premissas e veja o valor se formar.</p>
+     <div class="ctrls">
+       <div class="ctrl"><label>Crescimento anual do fluxo <b>${V.g}%</b></label>
+         <input type="range" min="-10" max="25" step="0.5" value="${V.g}" oninput="_V.g=+this.value;valuation()"></div>
+       <div class="ctrl"><label>Taxa de desconto (WACC) <b>${V.wacc}%</b></label>
+         <input type="range" min="6" max="25" step="0.5" value="${V.wacc}" oninput="_V.wacc=+this.value;valuation()"></div>
+       <div class="ctrl"><label>Crescimento na perpetuidade <b>${V.gp}%</b></label>
+         <input type="range" min="0" max="8" step="0.5" value="${V.gp}" oninput="_V.gp=+this.value;valuation()"></div>
+       <div class="ctrl"><label>Anos projetados <b>${V.anos}</b></label>
+         <input type="range" min="3" max="10" step="1" value="${V.anos}" oninput="_V.anos=+this.value;valuation()"></div>
+     </div>
+     <div class="outs">
+       <div class="out"><div class="ol">VP dos fluxos projetados</div><div class="ov">${n0(pvsum)}</div><div class="oh">os ${V.anos} anos explícitos</div></div>
+       <div class="out"><div class="ol">VP da perpetuidade</div><div class="ov">${n0(pvtv)}</div><div class="oh">${ev>0?Math.round(pvtv/ev*100):0}% do valor total</div></div>
+       <div class="out"><div class="ol">Enterprise Value</div><div class="ov">${n0(ev)}</div><div class="oh">valor da operação</div></div>
+       <div class="out ${eq>0?'good':'bad'}"><div class="ol">Equity Value</div><div class="ov">${n0(eq)}</div><div class="oh">EV menos dívida líquida</div></div>
+     </div>
+     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Período</th><th>Fluxo projetado</th><th>Fator de desconto</th><th>Valor presente</th></tr></thead><tbody>
+       ${rows}<tr class="tot"><td>Perpetuidade</td><td>${n0(tv)}</td><td>${n2(1/Math.pow(1+w,V.anos))}</td><td>${n0(pvtv)}</td></tr>
+     </tbody></table></div>
+     <div class="verdict ${viavel?'ok':'no'}"><b>${viavel?"Leitura deste resultado":"Atenção: aqui o DCF não funciona bem"}</b>
+     ${viavel
+       ? `Repare que a perpetuidade responde por ${Math.round(pvtv/ev*100)}% do valor. Isso é normal e também é o calcanhar de aquiles do método: a maior parte do valor vem da premissa mais incerta de todas. Mexa no crescimento da perpetuidade em meio ponto e veja o valor total saltar — é por isso que todo DCF sério vem com análise de sensibilidade em vez de um número único.`
+       : `${fcl<=0?`${CO[co].nome} tem fluxo de caixa livre negativo (R$ ${n0(fcl)} mi). Projetar crescimento sobre um número negativo produz resultado sem sentido. Empresas em fase de investimento pesado ou com capital de giro consumindo caixa exigem DCF construído a partir da receita e das margens, não a partir do fluxo atual — ou exigem outro método.`:`Com taxa de desconto menor ou igual ao crescimento na perpetuidade, a fórmula explode matematicamente. Aumente o WACC ou reduza o crescimento perpétuo.`}`}
+     </div>
+   </div>
+   <p><b>Sobre o WACC.</b> A taxa de desconto de um DCF é o custo médio ponderado de capital: a média entre o que os sócios exigem de retorno e o que os credores cobram, ponderada pelo peso de cada um no financiamento. O custo da dívida entra líquido de imposto, porque juros são dedutíveis. É aqui que valuation encosta em DCM: <b>a estrutura de capital que o time de dívida ajuda a montar altera diretamente o WACC, e portanto o valor da empresa</b>.</p>
+  </section>
+
+  <section class="mod-sec" id="v-3"><p class="mod-num">04</p><h3>Múltiplos — o atalho comparativo</h3>
+   <p>A lógica é a de avaliar um apartamento pelo preço do metro quadrado do prédio vizinho. Em vez de projetar o futuro, você olha por quanto empresas parecidas estão sendo negociadas e aplica a mesma proporção.</p>
+   <p>É rápido, é o que se usa no dia a dia, e tem uma fraqueza: se o mercado inteiro estiver caro ou barato, o múltiplo carrega essa distorção junto.</p>
+   <div class="lab">
+     <p class="lab-h">Múltiplos de ${CO[co].nome}</p>
+     <p class="lab-s">Ajuste o múltiplo de EV/EBITDA que empresas comparáveis do setor negociam e veja o valor implícito.</p>
+     <div class="ctrls">
+       <div class="ctrl"><label>EV / EBITDA de comparáveis <b>${V.mult}x</b></label>
+         <input type="range" min="2" max="20" step="0.5" value="${V.mult}" oninput="_V.mult=+this.value;valuation()"></div>
+     </div>
+     <div class="outs">
+       <div class="out"><div class="ol">EV implícito</div><div class="ov">${n0(evMult)}</div><div class="oh">EBITDA × múltiplo</div></div>
+       <div class="out ${eqMult>0?'good':'bad'}"><div class="ol">Equity implícito</div><div class="ov">${n0(eqMult)}</div><div class="oh">menos dívida líquida</div></div>
+       <div class="out"><div class="ol">EV / Receita</div><div class="ov">${n2(evMult/r.rec)}x</div><div class="oh">útil quando o lucro é negativo</div></div>
+       <div class="out"><div class="ol">P / L implícito</div><div class="ov">${r.ll>0?n2(eqMult/r.ll)+"x":"n/a"}</div><div class="oh">${r.ll>0?"equity ÷ lucro líquido":"não se calcula com prejuízo"}</div></div>
+     </div>
+     <div class="verdict"><b>Comparando os dois métodos</b>
+     O DCF acima deu Equity Value de R$ ${n0(eq)} mi; os múltiplos dão R$ ${n0(eqMult)} mi. Diferença é normal e informativa: quando um DCF razoável dá muito acima dos múltiplos, ou você está otimista demais nas premissas, ou o mercado está subavaliando aquele setor. Um analista bom não escolhe um número — ele explica a diferença.</div>
+   </div>
+   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Múltiplo</th><th>O que compara</th><th>Quando serve melhor</th></tr></thead><tbody>
+     <tr><td>EV / EBITDA</td><td>operação inteira</td><td>O mais usado. Neutro à estrutura de capital, permite comparar empresas com dívidas diferentes.</td></tr>
+     <tr><td>EV / Receita</td><td>operação × faturamento</td><td>Empresa sem lucro ainda: tecnologia, startup, negócio em fase de investimento.</td></tr>
+     <tr><td>P / L</td><td>preço × lucro do acionista</td><td>Empresa madura e lucrativa. Inútil com prejuízo, distorcido em setor cíclico.</td></tr>
+     <tr><td>P / VP</td><td>preço × patrimônio contábil</td><td>Bancos e seguradoras, onde o balanço é o próprio negócio.</td></tr>
+     <tr><td>EV / EBITDA ajustado por aluguel</td><td>operação com arrendamento</td><td>Varejo com muitas lojas alugadas, onde o aluguel distorce a comparação.</td></tr>
+     <tr><td>EV / capacidade instalada</td><td>operação × ativo físico</td><td>Energia, mineração, telecom: compara por megawatt, por tonelada, por assinante.</td></tr>
+   </tbody></table></div>
+  </section>
+
+  <section class="mod-sec" id="v-4"><p class="mod-num">05</p><h3>Qual método usar em cada situação</h3>
+   <p>Não existe método certo em abstrato. Existe método adequado ao tipo de negócio e à pergunta que você está respondendo.</p>
+   <ul class="bullets">
+     <li><span><b>DCF.</b> Empresa com fluxo de caixa previsível e positivo. Ideal para infraestrutura, energia, saneamento, concessões — negócios de longo prazo e receita contratada. Exige premissas explícitas, o que é a maior virtude e a maior fragilidade do método.</span></li>
+     <li><span><b>Múltiplos comparáveis.</b> Quando existem empresas parecidas negociadas em bolsa. É o método padrão do dia a dia e a primeira coisa que se olha em qualquer situação.</span></li>
+     <li><span><b>Múltiplos de transações precedentes.</b> Quando se quer saber quanto alguém pagaria para comprar a empresa inteira. Tende a resultar em valor maior, porque inclui prêmio de controle.</span></li>
+     <li><span><b>Modelo de dividendos.</b> Empresa madura que distribui a maior parte do lucro de forma estável. Muito usado para elétricas e bancos.</span></li>
+     <li><span><b>Valor patrimonial e NAV.</b> Imobiliário, holdings e fundos: soma-se o valor de mercado de cada ativo e desconta-se a dívida. Para uma incorporadora, faz mais sentido que DCF.</span></li>
+     <li><span><b>P / VP e modelos próprios.</b> Bancos e seguradoras. As demonstrações têm estrutura diferente e os métodos de empresa não se aplicam.</span></li>
+     <li><span><b>Múltiplo de receita recorrente.</b> Software e SaaS. Avalia-se por ARR e por qualidade da retenção, porque o lucro contábil ainda não representa o negócio.</span></li>
+     <li><span><b>Liquidação.</b> Empresa em dificuldade severa. Pergunta-se quanto se recuperaria vendendo tudo — é a lógica de recuperação de crédito, não de continuidade.</span></li>
+   </ul>
+   <div class="keybox"><div class="kb-h">Aplicando às cinco empresas deste site</div><p>Serra Azul pede DCF, por ter receita regulada e previsível. Aurora pede múltiplos de varejo. Nuvem pede múltiplo de receita recorrente, porque tem prejuízo. Pindorama pede múltiplos calculados no meio do ciclo, nunca no pico. Vale Verde pede NAV, porque o valor está nos terrenos e nos recebíveis, não no fluxo atual — que é negativo.</p></div>
+  </section>
+
+  <section class="mod-sec" id="v-5"><p class="mod-num">06</p><h3>Onde valuation encontra DCM e renda fixa</h3>
+   <p>Parecem mundos separados e não são.</p>
+   <p><b>Pelo WACC.</b> Emitir dívida mais barata ou mais longa reduz o custo médio de capital. Um WACC menor aumenta o valor presente de todos os fluxos futuros — ou seja, o trabalho de DCM aparece diretamente no valuation da empresa. Volte ao DCF acima e reduza a taxa de desconto em um ponto para ver o tamanho do efeito.</p>
+   <p><b>Pela estrutura ótima.</b> Até certo ponto, mais dívida aumenta o valor, pelo benefício fiscal dos juros. Passado esse ponto, o risco de dificuldade financeira cresce, credores exigem mais prêmio, e o valor volta a cair. Encontrar esse equilíbrio é uma das perguntas centrais de corporate finance — e a resposta prática é negociada com o time de dívida.</p>
+   <p><b>Pela análise de crédito.</b> Valuation pergunta quanto a empresa vale; crédito pergunta se ela consegue pagar. As duas usam o mesmo fluxo de caixa projetado, com perguntas diferentes. Quem sabe fazer as duas leituras do mesmo modelo tem uma vantagem enorme.</p>
+   <div class="keybox"><div class="kb-h">Como treinar isto</div><p>Pegue uma empresa listada, construa um DCF simples com três cenários, e depois compare o valor que você achou com o valor de mercado dela. A diferença entre os dois é onde mora todo o aprendizado: ou sua premissa está errada, ou você achou algo. Nas duas hipóteses você aprende.</p></div>
+  </section>`;
+}
+
+/* ---- LAB DCM ---- */
+function labdcm(){
+  const b=CO[co].bp,r=CO[co].dre,f=CO[co].dfc,S=LS.dcm;
+  const base={CDI:10.5,"IPCA+":6.2,"Pré":11.8}[S.idx];
+  const sprBase=RATINGS[S.rat];
+  const prazoAdj=1+(S.prazo-5)*0.03;
+  const dem=S.dem>=1?1-Math.min(.30,(S.dem-1)*.12):1+(1-S.dem)*.55;
+  const spr=sprBase*prazoAdj*dem;
+  const taxa=base+spr/100;
+  const juros=S.vol*taxa/100;
+  const dl0=(b.ecp+b.dlp)-b.caixa, ebitda=r.ebitda;
+  const dl1=dl0, dt1=b.ecp+b.dlp+S.vol, cx1=b.caixa+S.vol;
+  const lev0=dl0/ebitda, lev1=(dt1-cx1)/ebitda;
+  const cob0=r.ebit/Math.abs(r.fin), cob1=r.ebit/(Math.abs(r.fin)+juros);
+  const ok=lev1<=S.cov;
+  let sched="",saldo=S.vol;
+  for(let t=1;t<=S.prazo;t++){
+    let amort=0;
+    if(S.amort==="bullet")amort=t===S.prazo?S.vol:0;
+    else if(S.amort==="3 finais")amort=t>S.prazo-3?S.vol/3:0;
+    else amort=S.vol/S.prazo;
+    const j=saldo*taxa/100;
+    sched+=`<tr><td>Ano ${t}</td><td>${n0(saldo)}</td><td>${n0(j)}</td><td>${n0(amort)}</td><td>${n0(j+amort)}</td></tr>`;
+    saldo-=amort;
+  }
+  const fcl=f.fco+f.capex;
+  document.getElementById("labdcm-body").innerHTML=`
+  <div class="lab">
+    <p class="lab-h">Estruturador de emissão — ${CO[co].nome}</p>
+    <p class="lab-s">Este é, em miniatura, o trabalho técnico de um analista de DCM: escolher os parâmetros da operação e verificar se ela cabe no balanço do cliente. As taxas base e os spreads por rating são ilustrativos — em mercado real você puxaria a curva do dia e emissões comparáveis recentes.</p>
+    <div class="ctrls">
+      <div class="ctrl"><label>Volume da emissão <b>R$ ${n0(S.vol)} mi</b></label>
+        <input type="range" min="50" max="3000" step="50" value="${S.vol}" oninput="LS.dcm.vol=+this.value;labdcm()"></div>
+      <div class="ctrl"><label>Prazo <b>${S.prazo} anos</b></label>
+        <input type="range" min="2" max="15" step="1" value="${S.prazo}" oninput="LS.dcm.prazo=+this.value;labdcm()"></div>
+      <div class="ctrl"><label>Indexador</label>
+        <select onchange="LS.dcm.idx=this.value;labdcm()">${["CDI","IPCA+","Pré"].map(x=>`<option ${x===S.idx?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="ctrl"><label>Rating do emissor</label>
+        <select onchange="LS.dcm.rat=this.value;labdcm()">${Object.keys(RATINGS).map(x=>`<option ${x===S.rat?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="ctrl"><label>Demanda no bookbuilding <b>${n2(S.dem)}x a oferta</b></label>
+        <input type="range" min="0.4" max="5" step="0.1" value="${S.dem}" oninput="LS.dcm.dem=+this.value;labdcm()"></div>
+      <div class="ctrl"><label>Forma de amortização</label>
+        <select onchange="LS.dcm.amort=this.value;labdcm()">${["bullet","3 finais","linear"].map(x=>`<option ${x===S.amort?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="ctrl"><label>Limite de covenant <b>${n2(S.cov)}x</b></label>
+        <input type="range" min="1.5" max="6" step="0.25" value="${S.cov}" oninput="LS.dcm.cov=+this.value;labdcm()"></div>
+    </div>
+
+    <div class="outs">
+      <div class="out"><div class="ol">Taxa base (${S.idx})</div><div class="ov">${n2(base)}%</div><div class="oh">o piso de mercado no prazo</div></div>
+      <div class="out"><div class="ol">Spread de crédito</div><div class="ov">${Math.round(spr)} bps</div><div class="oh">prêmio pelo risco ${S.rat}, ajustado por prazo e demanda</div></div>
+      <div class="out"><div class="ol">Taxa final indicativa</div><div class="ov">${n2(taxa)}%</div><div class="oh">${S.idx==="CDI"?"equivalente a CDI + "+n2(spr/100)+"%":S.idx==="IPCA+"?"IPCA + "+n2(spr/100+base)+"% real":"prefixada"}</div></div>
+      <div class="out"><div class="ol">Juros no primeiro ano</div><div class="ov">${n0(juros)}</div><div class="oh">nova despesa financeira anual</div></div>
+    </div>
+
+    <p style="margin-top:26px"><b>Efeito no crédito da empresa, antes e depois.</b> É esta tabela que decide se a operação sai ou não.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Métrica</th><th>Antes</th><th>Depois</th><th>Variação</th></tr></thead><tbody>
+      <tr><td>Dívida bruta</td><td>${n0(b.ecp+b.dlp)}</td><td>${n0(dt1)}</td><td>+${n0(S.vol)}</td></tr>
+      <tr><td>Caixa</td><td>${n0(b.caixa)}</td><td>${n0(cx1)}</td><td>+${n0(S.vol)}</td></tr>
+      <tr><td>Dívida líquida</td><td>${n0(dl0)}</td><td>${n0(dt1-cx1)}</td><td>0</td></tr>
+      <tr class="tot"><td>Dívida líquida / EBITDA</td><td>${n2(lev0)}x</td><td>${n2(lev1)}x</td><td>inalterada no dia 1</td></tr>
+      <tr class="tot"><td>Cobertura de juros</td><td>${n2(cob0)}x</td><td>${n2(cob1)}x</td><td>${n2(cob1-cob0)}</td></tr>
+      <tr><td>Comissão estimada do banco (0,8%)</td><td>—</td><td>${n0(S.vol*0.008)}</td><td>receita da operação</td></tr>
+    </tbody></table></div>
+    <p class="mini">Repare numa coisa contraintuitiva: no dia da liquidação a dívida líquida não muda, porque o dinheiro captado entra como caixa. A alavancagem só piora quando a empresa gasta o dinheiro. O que piora imediatamente é a cobertura de juros — a conta chega antes do benefício.</p>
+
+    <div class="verdict ${ok?'ok':'no'}"><b>${ok?"Operação cabe no covenant":"Operação estoura o covenant"}</b>
+      Com limite de ${n2(S.cov)}x e alavancagem projetada de ${n2(lev1)}x, ${ok
+        ?`há folga de ${n2(S.cov-lev1)}x. Na prática, um bom estruturador não usa toda a folga: deixa espaço para um ano de EBITDA fraco, porque quem quebra covenant não é quem tomou dívida demais, é quem tomou dívida sem margem de erro.`
+        :`a operação não passa. As saídas são reduzir volume, negociar um limite maior com os credores existentes, ou usar o recurso para pagar dívida antiga em vez de somar à existente.`}
+    </div>
+
+    <p style="margin-top:26px"><b>Cronograma de pagamento.</b> A forma de amortizar muda tudo no risco de refinanciamento.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Período</th><th>Saldo devedor</th><th>Juros</th><th>Amortização</th><th>Desembolso total</th></tr></thead><tbody>${sched}</tbody></table></div>
+    <div class="verdict"><b>Como ler este cronograma</b>
+      ${S.amort==="bullet"
+        ?`No formato <em>bullet</em>, a empresa só paga juros até o fim e devolve todo o principal de uma vez no último ano. É o mais leve para o caixa no caminho e o mais arriscado no fim: se o mercado estiver fechado naquele ano específico, ela precisa refinanciar R$ ${n0(S.vol)} mi de uma vez.`
+        :S.amort==="3 finais"
+        ?`Amortizar nos três últimos anos suaviza o pico do vencimento sem pesar no começo. É o formato mais comum em debêntures brasileiras justamente por esse equilíbrio.`
+        :`Amortização linear distribui o principal por todos os anos. Elimina o pico de refinanciamento, mas exige geração de caixa consistente desde o primeiro ano.`}
+      Compare o desembolso do ano final com o fluxo de caixa livre da empresa, que é de R$ ${n0(fcl)} mi por ano. É exatamente essa comparação que um analista de crédito faz.
+    </div>
+
+    <div class="verdict"><b>O que o bookbuilding fez com o preço</b>
+      Com demanda de ${n2(S.dem)}x a oferta, o spread ${S.dem>1?`comprimiu ${Math.round((1-dem)*100)}% em relação ao indicativo inicial`:`abriu ${Math.round((dem-1)*100)}% acima do indicativo`}. É assim que funciona de verdade: o time sai a mercado com uma faixa de taxa, recolhe ordens, e a taxa final é a que preenche o volume. Demanda forte comprime; demanda fraca obriga a pagar mais ou reduzir o tamanho. Mexa nesse controle e observe a taxa final se mover.
+    </div>
+  </div>`;
+}
+
+/* ---- LAB RENDA FIXA ---- */
+function labrf(){
+  const S=LS.rf,F=1000,m=S.freq,c=F*(S.cup/100)/m,y=(S.yld/100)/m,n=S.prazo*m;
+  let P=0,wsum=0,rows="";
+  for(let t=1;t<=n;t++){
+    const cf=c+(t===n?F:0), pv=cf/Math.pow(1+y,t);
+    P+=pv; wsum+=t*pv;
+    if(n<=20||t<=6||t>n-4)rows+=`<tr><td>${m===1?"Ano "+t:"Sem. "+t}</td><td>${n2(c)}</td><td>${t===n?n0(F):"—"}</td><td>${n2(cf)}</td><td>${n2(pv)}</td></tr>`;
+    else if(t===7)rows+=`<tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>`;
+  }
+  const macD=(wsum/P)/m, modD=macD/(1+y);
+  const dP=-modD*0.01*P;
+  const agio=P-F;
+  const py=[-2,-1,0,1,2].map(d=>{
+    const yy=((S.yld+d)/100)/m; let p=0;
+    for(let t=1;t<=n;t++)p+=(c+(t===n?F:0))/Math.pow(1+yy,t);
+    return `<tr${d===0?' class="tot"':''}><td>${n2(S.yld+d)}%</td><td>${n2(p)}</td><td>${n2((p/P-1)*100)}%</td><td>${p>F?"ágio":p<F?"deságio":"ao par"}</td></tr>`;
+  }).join("");
+  document.getElementById("labrf-body").innerHTML=`
+  <div class="lab">
+    <p class="lab-h">Laboratório do título</p>
+    <p class="lab-s">Um título com valor de face de R$1.000. Mexa no cupom, no prazo e principalmente na taxa de mercado — e observe o preço reagir.</p>
+    <div class="ctrls">
+      <div class="ctrl"><label>Taxa de cupom <b>${n2(S.cup)}% a.a.</b></label>
+        <input type="range" min="0" max="20" step="0.25" value="${S.cup}" oninput="LS.rf.cup=+this.value;labrf()"></div>
+      <div class="ctrl"><label>Prazo <b>${S.prazo} anos</b></label>
+        <input type="range" min="1" max="20" step="1" value="${S.prazo}" oninput="LS.rf.prazo=+this.value;labrf()"></div>
+      <div class="ctrl"><label>Taxa de mercado exigida hoje <b>${n2(S.yld)}% a.a.</b></label>
+        <input type="range" min="1" max="25" step="0.25" value="${S.yld}" oninput="LS.rf.yld=+this.value;labrf()"></div>
+      <div class="ctrl"><label>Pagamento de cupom</label>
+        <select onchange="LS.rf.freq=+this.value;labrf()"><option value="1" ${m===1?"selected":""}>Anual</option><option value="2" ${m===2?"selected":""}>Semestral</option></select></div>
+    </div>
+    <div class="outs">
+      <div class="out ${agio>0?'good':agio<0?'bad':''}"><div class="ol">Preço do título</div><div class="ov">${n2(P)}</div><div class="oh">${agio>1?"acima do par — negocia com ágio":agio<-1?"abaixo do par — negocia com deságio":"exatamente ao par"}</div></div>
+      <div class="out"><div class="ol">Ágio ou deságio</div><div class="ov">${n2(agio)}</div><div class="oh">${n2(agio/F*100)}% do valor de face</div></div>
+      <div class="out"><div class="ol">Duration modificada</div><div class="ov">${n2(modD)}</div><div class="oh">sensibilidade a juros</div></div>
+      <div class="out ${dP<0?'bad':''}"><div class="ol">Se a taxa subir 1 ponto</div><div class="ov">${n2(dP)}</div><div class="oh">${n2(dP/P*100)}% no preço</div></div>
+    </div>
+    <div class="verdict ${agio>1?'ok':agio<-1?'no':''}"><b>O que está acontecendo aqui</b>
+      ${Math.abs(agio)<1
+        ? `Cupom e taxa de mercado estão iguais, então o título vale exatamente o valor de face. É o único caso em que preço e principal coincidem — e é o ponto de equilíbrio da gangorra.`
+        : agio>0
+        ? `O cupom de ${n2(S.cup)}% é maior do que os ${n2(S.yld)}% que o mercado exige hoje. Esse papel paga mais do que os novos, então virou disputado: quem quiser comprá-lo tem que pagar R$ ${n2(P)} por algo que devolve R$1.000 no fim. O ágio é o preço da vantagem.`
+        : `O cupom de ${n2(S.cup)}% é menor do que os ${n2(S.yld)}% exigidos hoje. Ninguém pagaria R$1.000 por um papel que rende menos que os novos, então o preço cai para R$ ${n2(P)}. O deságio é o ajuste que iguala o retorno de quem compra hoje ao mercado.`}
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Se a taxa de mercado fosse</th><th>Preço do título</th><th>Variação</th><th>Situação</th></tr></thead><tbody>${py}</tbody></table></div>
+    <p class="mini">Esta tabela é a gangorra inteira num quadro só. Taxa sobe, preço cai. Taxa cai, preço sobe. Aumente o prazo para 20 anos e refaça a leitura: as variações ficam muito maiores. É isso que duration mede.</p>
+
+    <p style="margin-top:28px"><b>O fluxo de caixa deste título, período a período.</b> Cada linha é um pagamento que você receberia, e a última coluna mostra quanto esse pagamento vale hoje.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Período</th><th>Cupom</th><th>Principal</th><th>Fluxo total</th><th>Valor presente</th></tr></thead><tbody>${rows}
+      <tr class="tot"><td>Soma dos valores presentes</td><td colspan="3"></td><td>${n2(P)}</td></tr></tbody></table></div>
+    <p class="mini">Repare: o preço do título não é uma cotação misteriosa. É simplesmente a soma de todos os pagamentos futuros trazidos a valor presente. Exatamente a mesma lógica do DCF na aba de Valuation — o que muda é que aqui os fluxos são contratuais, e lá são estimados.</p>
+  </div>
+
+  <div class="lab">
+    <p class="lab-h">Por que a duration importa tanto</p>
+    <p class="lab-s">Duration modificada de ${n2(modD)} significa: para cada 1 ponto percentual de variação na taxa, o preço se move aproximadamente ${n2(Math.abs(modD))}% na direção contrária.</p>
+    <ul class="bullets">
+      <li><span><b>Prazo maior aumenta a duration.</b> Você fica mais tempo exposto, então mais coisa pode mudar. Um papel de 20 anos oscila muito mais que um de 2, mesmo com o mesmo emissor.</span></li>
+      <li><span><b>Cupom maior reduz a duration.</b> Se boa parte do dinheiro volta cedo, via cupons, você depende menos do pagamento final — e o preço fica menos sensível.</span></li>
+      <li><span><b>Papel sem cupom tem a duration máxima.</b> Tudo vem no fim, então a exposição é total. É por isso que títulos zero cupom são os mais voláteis de todos.</span></li>
+      <li><span><b>Para quem investe:</b> duration é o botão de risco. Quem acha que os juros vão cair compra duration longa para ganhar com a alta de preço. Quem teme alta de juros encurta.</span></li>
+      <li><span><b>Para quem emite:</b> a duration explica por que o investidor cobra mais caro por prazo longo. Ele não está só esperando mais — está aceitando um papel muito mais volátil no meio do caminho.</span></li>
+    </ul>
+  </div>`;
+}
+function render(){build("s-bp",BP,"bp","bp");build("s-dre",DRE,"dre","dre");build("s-dfc",DFC,"dfc","dfc");beam();metrics();valuation();labdcm();labrf();}
+
+document.querySelectorAll(".co-btn").forEach(b=>b.onclick=()=>{
+  co=b.dataset.co;
+  document.querySelectorAll(".co-btn").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  window.scrollTo({top:document.querySelector("nav").offsetTop});
+});
+document.getElementById("dom-picks").innerHTML=DOM.map((d,i)=>`<button class="dom-btn" data-i="${i}">${d.t}</button>`).join("");
+document.querySelectorAll("#dom-picks .dom-btn").forEach(b=>b.onclick=()=>domino(+b.dataset.i));
+document.getElementById("sec-picks").innerHTML=SEC.map((s,i)=>`<button class="sec-btn" data-i="${i}">${s.n}</button>`).join("");
+document.querySelectorAll("#sec-picks .sec-btn").forEach(b=>b.onclick=()=>setor(+b.dataset.i));
+document.getElementById("src-body").innerHTML=SRC.map(s=>
+ `<div class="src-step"><span class="step-n">${s.n}</span><div><h4>${s.h}</h4>
+  ${s.p.map(p=>`<p>${p}</p>`).join("")}
+  <div>${s.tags.map(t=>`<span class="pill">${t}</span>`).join("")}</div></div></div>`).join("");
+
+modulo("mod-dcm",MOD_DCM,"dcm");
+modulo("mod-rf",MOD_RF,"rf");
+modulo("mod-der",MOD_DER,"der");
+render();domino(0);setor(0);
+</script>
+</body>
+</html>
